@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kehlot Portal | Provider Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #0FB7C2;
+            --bg-light: #F9FAFB;
+            --text-dark: #111827;
+            --text-muted: #6B7280;
+            --border: #E5E7EB;
+            --danger: #EF4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-light); color: var(--text-dark); }
+        .hidden { display: none !important; }
+
+        /* --- OVERLAYS --- */
+        #logout-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.4); display: none; align-items: center;
+            justify-content: center; z-index: 5000;
+        }
+
+        .logout-popup-card {
+            background: white; padding: 30px; border-radius: 28px; text-align: center;
+            width: 90%; max-width: 380px; position: relative;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .logout-actions { display: flex; gap: 12px; margin-top: 25px; justify-content: center; }
+        .btn-cancel { flex: 1; padding: 12px; border-radius: 12px; border: none; background: #F0F2F5; color: #111827; font-weight: 700; cursor: pointer; }
+        .btn-confirm-logout { flex: 1; padding: 12px; border-radius: 12px; border: none; background: #F84C4C; color: white; font-weight: 700; cursor: pointer; }
+
+        header { background: white; padding: 15px 60px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 22px; }
+        .brand-logo-img { height: 45px; width: auto; border-radius: 4px; }
+        .brand-name { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+        .page-container { max-width: 650px; margin: 40px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 24px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .profile-banner { background: var(--primary); height: 110px; }
+        .profile-main { text-align: center; margin-top: -55px; padding: 0 40px 40px; }
+        .profile-img { width: 120px; height: 120px; border-radius: 24px; border: 6px solid white; object-fit: cover; background: #eee; }
+        .about-box { background: #F9FAFB; border: 1px solid #F3F4F6; border-radius: 20px; padding: 24px; text-align: left; margin: 25px 0; }
+        .about-box h3 { font-size: 16px; margin-bottom: 10px; font-weight: 600; color: var(--text-dark); }
+        .about-box p { color: #4B5563; line-height: 1.6; font-size: 14px; }
+        .contact-info { text-align: left; margin: 20px 0 30px; display: flex; flex-direction: column; gap: 15px; padding-left: 10px; }
+        .contact-item { display: flex; align-items: center; gap: 12px; color: var(--text-muted); font-size: 14px; }
+        .contact-item i { color: var(--primary); width: 18px; text-align: center; }
+        
+        .pw-card { padding: 40px; border-radius: 30px; }
+        .input-group { margin-bottom: 18px; text-align: left; }
+        .input-group label { display: block; font-weight: 500; font-size: 14px; margin-bottom: 8px; }
+        .input-wrapper { position: relative; }
+        .input-wrapper i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+        .input-wrapper input { width: 100%; padding: 14px 16px 14px 44px; border-radius: 12px; border: 1px solid #E5E7EB; outline: none; font-size: 14px; }
+        .btn-update-pw { width: 100%; padding: 16px; border-radius: 14px; background: var(--primary); color: white; border: none; font-weight: 600; cursor: pointer; font-size: 15px; margin-top: 10px; }
+        
+        .rating { color: #FFC107; font-size: 18px; margin-bottom: 20px; }
+        .rating span { color: var(--text-muted); font-size: 14px; margin-left: 5px; }
+
+        .user-initial-avatar {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: #F3F4F6; color: var(--primary);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 18px; flex-shrink: 0;
+            border: 1px solid var(--border);
+        }
+
+        /* Modal styles for rating, matching main site */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 6000; }
+        .modal-content { background: white; padding: 28px; border-radius: 18px; width: 90%; max-width: 360px; text-align: center; }
+        .interactive-stars { font-size: 2.8rem; cursor: pointer; color: #cbd5e1; margin-bottom: 12px; display: flex; justify-content: center; gap: 8px; }
+        .btn-modal-submit { background: var(--primary); color: white; border: none; padding: 12px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+        .btn-modal-cancel { margin-top: 8px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; }
+
+        /* Lightweight feedback banner (mirrors providers page) */
+        .ui-feedback-banner { position: fixed; top: 80px; right: 20px; padding: 12px 18px; border-radius: 10px; display: none; color: white; z-index: 7000; box-shadow: 0 6px 18px rgba(0,0,0,0.08); }
+        .bg-success { background: linear-gradient(90deg,#16a34a,#059669); }
+        .bg-error { background: linear-gradient(90deg,#ef4444,#f97316); }
+
+        .nav-back {
+            background: none; border: none; color: var(--text-muted);
+            cursor: pointer; font-weight: 600; margin-bottom: 15px;
+            display: flex; align-items: center; gap: 8px; font-size: 14px;
+            padding: 0;
+        }
+        .nav-back:hover { color: var(--primary); }
+    </style>
+</head>
+<body>
+<div id="feedbackBanner" class="ui-feedback-banner"></div>
+
+    <div id="logout-overlay">
+        <div class="logout-popup-card">
+            <div style="color:#F84C4C; font-size:38px; margin-bottom:12px;"><i class="fa-solid fa-right-from-bracket"></i></div>
+            <h2 style="font-size: 20px; font-weight: 700;">Confirm Logout</h2>
+            <p style="color: var(--text-muted); font-size: 14px; margin-top: 8px;">Are you sure you want to log out?</p>
+            <div class="logout-actions">
+                <button class="btn-cancel" onclick="toggleLogout(false)">Cancel</button>
+                <button class="btn-confirm-logout" onclick="performLogout()">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="logo">
+            <img src="./images/logo.jpg" alt="Kehlot Logo" class="brand-logo-img" onerror="this.style.display='none';">
+            <span class="brand-name">Kehlot</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:20px;">
+            <div style="cursor:pointer; font-size: 20px; color: var(--primary);" onclick="handleNavMessageClick()" title="Messages">
+                <i class="fa-regular fa-comment-dots"></i>
+            </div>
+            <div style="font-size: 14px;"><i class="fa-regular fa-circle-user"></i> <span id="nav-provider-name">Loading...</span></div>
+            <div style="cursor:pointer; font-weight:700; font-size: 14px;" onclick="toggleLogout(true)">Logout</div>
+        </div>
+    </header>
+
+    <div id="loading-state" class="page-container" style="text-align:center; padding-top: 50px;">
+        <i class="fas fa-spinner fa-spin" style="font-size: 30px; color: var(--primary);"></i>
+        <p style="margin-top: 10px; color: var(--text-muted);">Syncing dashboard...</p>
+    </div>
+
+    <div id="page-profile" class="page-container view hidden">
+        <button id="btn-back-providers" class="nav-back hidden" onclick="handleBackNavigation()">
+            <i class="fa-solid fa-arrow-left"></i> Back to List
+        </button>
+        <div class="card">
+            <div class="profile-banner"></div>
+            <div class="profile-main">
+                <img id="display-photo" src="" class="profile-img" onerror="this.src='https://ui-avatars.com/api/?name=User&background=random'">
+                <h1 id="display-name" style="margin-top:15px; font-size: 24px; font-weight: 700;">---</h1>
+                <p id="display-role" style="color:var(--text-muted); font-size: 14px; margin-bottom: 8px;">---</p>
+                <div id="display-rating-container" class="rating"></div>
+
+                <!-- Rate button now sits under the name/role and preserves styling -->
+                <div style="margin-top:8px; margin-bottom:12px;">
+                    <div id="avgRatingDisplay" style="font-weight:700; color: #111827; margin-bottom:8px;">-</div>
+                    <button id="rateBtn" style="width:100%; padding:12px; border-radius:12px; background:var(--primary); color:white; border:none; font-weight:700; cursor:pointer;" onclick="toggleRateModal(true)">Rate this provider</button>
+                </div>
+
+                <div class="about-box" id="bio-container">
+                    <h3>Bio</h3>
+                    <p id="display-bio">No bio available.</p>
+                </div>
+
+                <div class="contact-info">
+                    <div class="contact-item"><i class="fa-solid fa-location-dot"></i> <span id="display-loc">---</span></div>
+                    <div class="contact-item"><i class="fa-solid fa-phone"></i> <span id="display-phone">---</span></div>
+                    <div class="contact-item"><i class="fa-solid fa-envelope"></i> <span id="display-email">---</span></div>
+                </div>
+
+                <div style="display:flex; gap:12px; align-items:center; justify-content:center; margin-top:16px;">
+                    <button id="msgBtn" style="width:100%; padding:14px; border-radius:12px; border:2px solid var(--primary); background:transparent; color:var(--primary); font-weight:700; cursor:pointer; font-size:15px;" onclick="startChat()">
+                        <i class="fa-regular fa-comment-dots"></i> Send Message
+                    </button>
+                </div>
+                <p id="change-pw-link" style="margin-top:20px; color:var(--text-muted); font-size:13px; text-decoration:underline; cursor:pointer;" onclick="showPage('page-password')">Change Password</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-messages" class="page-container view hidden">
+        <div style="margin-bottom:20px; cursor:pointer; font-weight:700;" onclick="showPage('page-profile')">
+            <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+        </div>
+        <div class="card" id="conversations-list"></div>
+    </div>
+
+    <div id="page-password" class="page-container view hidden">
+        <div style="margin-bottom:20px; cursor:pointer; font-weight:700; font-size: 14px;" onclick="showPage('page-profile')">
+            <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+        </div>
+        <div class="card pw-card">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h1 style="font-size: 22px;">Change Your Password</h1>
+                <p style="color: var(--text-muted); font-size: 14px;">Verify your current credentials to set a new password.</p>
+            </div>
+            <div class="input-group">
+                <label>Current Password</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="curr-pw" placeholder="Enter current password">
+                </div>
+            </div>
+            <div class="input-group">
+                <label>New Password</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="new-pw" placeholder="Min. 8 characters">
+                </div>
+            </div>
+            <div class="input-group">
+                <label>Confirm New Password</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="conf-pw" placeholder="Repeat new password">
+                </div>
+            </div>
+            <button class="btn-update-pw" id="btn-pw-submit" onclick="handlePasswordUpdate()">Update Password</button>
+        </div>
+    </div>
+
+    <div id="rateModal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 style="margin-top:0;">Rate Provider</h2>
+            <p style="color:var(--text-muted); margin-bottom:8px;">How would you rate this provider?</p>
+            <div class="interactive-stars" id="ratingStars">
+                <span onclick="setTempRating(1)">☆</span><span onclick="setTempRating(2)">☆</span><span onclick="setTempRating(3)">☆</span><span onclick="setTempRating(4)">☆</span><span onclick="setTempRating(5)">☆</span>
+            </div>
+            <button id="submitRatingBtn" class="btn-modal-submit">Submit Review</button>
+            <div style="margin-top:8px;"><button class="btn-modal-cancel" onclick="toggleRateModal(false)">Cancel</button></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "http://localhost:5000";
+
+        const providerDatabase = [
+];
+
+        let currentProviderData = null;
+
+        // UI Notification Helper
+        function notify(msg, type = 'success') {
+            const banner = document.getElementById('feedbackBanner');
+            if (!banner) {
+                alert(msg);
+                return;
+            }
+            banner.textContent = msg;
+            banner.className = `ui-feedback-banner ${type === 'error' ? 'bg-error' : 'bg-success'}`;
+            banner.style.display = 'block';
+            setTimeout(() => { banner.style.display = 'none'; }, 3000);
+        }
+
+        // Helper to get auth token safely
+        function getAuthToken() {
+            return localStorage.getItem('authToken');
+        }
+
+        // Helper to normalize backend data to UI format
+        function normalizeProviderData(found) {
+            return {
+                serviceId: found.serviceProviderId || found.id || found._id || found.providerId || null,
+                id: found.serviceProviderId || found.id || found._id || found.providerId || Date.now(),
+                name: found.fullName || found.name || found.user?.fullName || '',
+                skill: found.serviceType || found.skill || found.service || '',
+                loc: found.location || found.loc || found.address || '',
+                phone: found.phone || found.phoneNumber || found.contact || found.mobile || '',
+                email: found.email || found.user?.email || '',
+                img: found.profileImage || found.img || found.image || 'pic/default-avatar.jpg',
+                bio: found.bio || found.description || '',
+                averageRating: (typeof found.averageRating !== 'undefined' && found.averageRating !== null) ? Number(found.averageRating) : null,
+                stars: found.averageRating ? Math.round(found.averageRating) : (found.stars || 0),
+                reviews: found.ratingCount || (Array.isArray(found.ratings) ? found.ratings.length : (found.reviews || 0))
+            };
+        }
+
+        async function fetchProviderByEmail(email) {
+            try {
+                const headers = {};
+                const token = getAuthToken(); 
+                if (token) headers['Authorization'] = `Bearer ${token}`;
+                
+                const endpoints = [`${API_BASE}/api/provider`, `${API_BASE}/api/providers`];
+                for (const ep of endpoints) {
+                    try {
+                        const res = await fetch(ep, { headers, credentials: 'include' });
+                        if (res.ok) {
+                            const body = await res.json();
+                            const list = body.data || body.providers || body || [];
+                            if (Array.isArray(list)) {
+                                const found = list.find(p => (p.email && p.email.toLowerCase() === email.toLowerCase()) || (p.user && p.user.email && p.user.email.toLowerCase() === email.toLowerCase()));
+                                if (found) return found;
+                            }
+                        }
+                    } catch (e) { console.warn('Endpoint failed', ep); }
+                }
+            } catch (e) { console.error(e); }
+            return null;
+        }
+
+        function handleBackNavigation() {
+            if (document.referrer && document.referrer.indexOf(window.location.host) !== -1) {
+                history.back();
+            } else {
+                window.location.href = 'providers/providers.html';
+            }
+        }
+
+        function handleNavMessageClick() {
+            const u = getCurrentUser();
+            // If viewing own profile (provider dashboard)
+            if (u && (u.role === 'provider' || localStorage.getItem('providerLoggedIn') === 'true')) {
+                showPage('page-messages');
+                loadConversations();
+            } else {
+                // Seeker
+                window.location.href = 'providers/providers.html?open=recent';
+            }
+        }
+
+        // --- 1. INITIALIZATION (CONNECTION LOGIC) ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initializePage();
+        });
+
+        // Read current user from localStorage safely
+        function getCurrentUser() {
+            try {
+                return JSON.parse(localStorage.getItem('currentUser') || 'null');
+            } catch (e) { return null; }
+        }
+
+        function isViewingOwnProfile(provider) {
+            const u = getCurrentUser();
+            if (!u) return false;
+            // compare against authoritative serviceId or id
+            const pid = provider && (provider.serviceId || provider.id);
+            if (!pid) return false;
+            if (provider.email && u.email && provider.email.toLowerCase() === u.email.toLowerCase()) return true;
+            return String(u.id) === String(pid) || String(u.id) === String(provider.userId) || String(u.id) === String(provider.providerId);
+        }
+
+        function updateCurrentUserInStorage(providerData) {
+            try {
+                const u = getCurrentUser() || {};
+                const authoritativeUser = {
+                    ...u,
+                    id: providerData.serviceId || providerData.id,
+                    providerId: providerData.serviceId || providerData.id,
+                    serviceId: providerData.serviceId || providerData.id,
+                    name: providerData.name,
+                    email: providerData.email,
+                    role: 'provider'
+                };
+                localStorage.setItem('currentUser', JSON.stringify(authoritativeUser));
+                console.log('Updated currentUser in localStorage with authoritative ID:', authoritativeUser.id);
+            } catch (e) {
+                console.warn('Failed to update currentUser in localStorage', e);
+            }
+        }
+
+        // --- Rating modal behaviors ---
+        let tempRating = 0;
+        async function initializePage() {
+            // When trying multiple candidate ids, suppress the default redirect/alert behavior in fetchProviderProfile
+            window.__SUPPRESS_PROVIDER_REDIRECT = true;
+            try {
+                const params = new URLSearchParams(window.location.search);
+            const providerId = params.get('provider');
+
+            if (providerId) {
+                // Viewing a provider's profile — fetch from backend (suppress redirect so we don't prematurely navigate)
+                const provider = await fetchProviderProfile(providerId, { suppressRedirect: true });
+                document.getElementById('btn-back-providers').classList.remove('hidden');
+                if (provider) {
+                    currentProviderData = provider; // store for chat and rating actions
+                    renderProviderProfile(provider);
+                    document.getElementById('loading-state').classList.add('hidden');
+                    showPage('page-profile');
+                    return;
+                }
+                // otherwise fall through to attempt other strategies
+            }
+
+            // No provider param => could be a signed-in provider who expects to see their own profile
+            const providerLogged = localStorage.getItem('providerLoggedIn') === 'true';
+            const u = getCurrentUser();
+            if (providerLogged && u) {
+                // Try to find provider by email first (most reliable for logged-in users)
+                if (u.email) {
+                    const byEmail = await fetchProviderByEmail(u.email);
+                    if (byEmail) {
+                        // Found in list, but list might be summary. Fetch full profile to ensure ratings are present.
+                        const pid = byEmail.serviceProviderId || byEmail.id || byEmail._id || byEmail.providerId;
+                        let fullData = null;
+                        if (pid) fullData = await fetchProviderProfile(pid);
+
+                        currentProviderData = fullData || normalizeProviderData(byEmail);
+                        updateCurrentUserInStorage(currentProviderData);
+                        renderProviderProfile(currentProviderData);
+                        document.getElementById('loading-state').classList.add('hidden');
+                        showPage('page-profile');
+                        return;
+                    }
+                }
+
+                // Try multiple candidate identifiers in order of likelihood
+                const candidates = [u.serviceId, u.id, u.userId, u.providerId, u.email].filter(Boolean);
+                console.log('Provider signed-in; trying candidate ids:', candidates);
+
+                for (const cand of candidates) {
+                    try {
+                        const p = await fetchProviderProfile(cand, { suppressRedirect: true });
+                        if (p) {
+                            currentProviderData = p;
+                            updateCurrentUserInStorage(p);
+                            renderProviderProfile(p);
+                            document.getElementById('loading-state').classList.add('hidden');
+                            showPage('page-profile');
+                            try { document.getElementById('ownerBanner').textContent = 'This is your profile'; } catch(e) {}
+                            console.log('Loaded provider profile via candidate id:', cand);
+                            return;
+                        }
+                    } catch (e) { console.warn('Candidate fetch failed for', cand, e); }
+                }
+
+                // If direct candidate lookups failed, try list lookup by multiple possible identifiers
+                try {
+                    const identifiers = [u.id, u.userId, u.providerId, u.serviceId, u.email].filter(Boolean);
+                    if (identifiers.length) {
+                        console.log('Direct candidate fetch failed, trying list lookup for provider using identifiers...', identifiers);
+                        const headers = {};
+                        const token = getAuthToken(); if (token) headers['Authorization'] = `Bearer ${token}`;
+                        const listRes = await fetch(`${API_BASE}/api/provider/`, { credentials: 'include', headers });
+                        if (listRes.ok) {
+                            const listBody = await listRes.json().catch(()=>({}));
+                            const list = listBody.data || listBody.providers || listBody || [];
+                            const found = Array.isArray(list) ? list.find(x =>
+                                identifiers.some(id => String(x.userId) === String(id) || String(x.providerId) === String(id) || String(x.serviceProviderId) === String(id) || String(x.id) === String(id) || String(x.email) === String(id))
+                            ) : null;
+                            if (found) {
+                                console.log('Found provider via list lookup using signed-in identifiers:', found);
+                                const out = {
+                                    serviceId: found.serviceProviderId || found.id || found._id || found.providerId || null,
+                                    id: found.serviceProviderId || found.id || found._id || found.providerId || Date.now(),
+                                    name: found.fullName || found.name || found.user?.fullName || '',
+                                    skill: found.serviceType || found.skill || found.service || '',
+                                    loc: found.location || found.loc || found.address || '',
+                                    phone: found.phone || found.contact || '',
+                                    email: found.email || found.user?.email || '',
+                                    img: found.profileImage || found.img || found.image || 'pic/default-avatar.jpg',
+                                    bio: found.bio || found.description || '',
+                                    averageRating: (typeof found.averageRating !== 'undefined' && found.averageRating !== null) ? Number(found.averageRating) : null,
+                                    stars: found.averageRating ? Math.round(found.averageRating) : (found.stars || 0),
+                                    reviews: Array.isArray(found.ratings) ? found.ratings.length : (found.reviews || 0)
+                                };
+                                updateCurrentUserInStorage(out);
+                                renderProviderProfile(out);
+                                document.getElementById('loading-state').classList.add('hidden');
+                                showPage('page-profile');
+                                try { document.getElementById('ownerBanner').textContent = 'This is your profile'; } catch(e) {}
+                                return;
+                            }
+                        }
+                    }
+                } catch (e) { console.warn('List lookup for signed-in provider failed:', e); }
+            }
+
+            // If everything failed, fall back to the provider dashboard behavior
+            await fetchDashboardData();
+            } finally {
+                // restore default redirect behavior
+                window.__SUPPRESS_PROVIDER_REDIRECT = false;
+            }
+        };
+
+        // Rating modal behaviors (local to provider detail)
+        function toggleRateModal(show) {
+            const modal = document.getElementById('rateModal');
+            if (!modal) return;
+            modal.style.display = show ? 'flex' : 'none';
+            if (show) {
+                tempRating = 0; setTempRating(0);
+                const btn = document.getElementById('submitRatingBtn');
+                if (btn) btn.onclick = submitRating;
+            }
+        }
+
+        function setTempRating(n) {
+            tempRating = n;
+            const stars = Array.from(document.getElementById('ratingStars').children);
+            stars.forEach((el, i) => { el.innerText = i < n ? '★' : '☆'; el.style.color = i < n ? '#f6ad55' : '#cbd5e1'; });
+        }
+
+        async function submitRating() {
+            const btn = document.getElementById('submitRatingBtn');
+            if (btn) { btn.disabled = true; btn.innerText = 'Submitting...'; }
+            try {
+                if (!currentProviderData) throw new Error('No provider selected');
+                if (!tempRating || tempRating < 1) throw new Error('Please select a rating');
+
+                let rawId = currentProviderData.serviceId || currentProviderData.providerId || currentProviderData.id;
+                let pid = parseInt(rawId, 10);
+                if (isNaN(pid)) {
+                    const m = String(rawId || '').match(/(\d+)/);
+                    if (m) pid = parseInt(m[0], 10);
+                }
+                const payload = { providerId: Number.isFinite(pid) ? pid : rawId, rating: tempRating };
+                const headers = { 'Content-Type': 'application/json' };
+                const token = getAuthToken(); if (token) headers['Authorization'] = `Bearer ${token}`;
+
+                const res = await fetch(`${API_BASE}/ratings`, { method: 'POST', headers, credentials: 'include', body: JSON.stringify(payload) });
+                if (!res.ok) {
+                    const b = await res.json().catch(()=>({}));
+                    throw new Error(b.message || `Server ${res.status}`);
+                }
+                const body = await res.json().catch(()=>({}));
+                // Update local provider data from server response
+                if (typeof body.ratingsCount !== 'undefined') currentProviderData.reviews = Number(body.ratingsCount);
+                else currentProviderData.reviews = Number(currentProviderData.reviews || 0) + 1;
+                if (typeof body.averageRating !== 'undefined' && body.averageRating !== null) {
+                    currentProviderData.averageRating = Number(body.averageRating);
+                    currentProviderData.stars = Math.round(currentProviderData.averageRating);
+                } else {
+                    currentProviderData.stars = Math.round(((currentProviderData.stars * (currentProviderData.reviews - 1)) + tempRating) / currentProviderData.reviews || tempRating);
+                }
+
+                try {
+                    const cached = JSON.parse(sessionStorage.getItem('providersCache') || 'null');
+                    if (Array.isArray(cached)) {
+                        const f = cached.find(p => String(p.serviceId) === String(currentProviderData.serviceId) || String(p.id) === String(currentProviderData.id));
+                        if (f) {
+                            f.reviews = currentProviderData.reviews;
+                            if (currentProviderData.averageRating != null) { f.averageRating = currentProviderData.averageRating; f.stars = Math.round(currentProviderData.averageRating); }
+                            else f.stars = currentProviderData.stars;
+                            sessionStorage.setItem('providersCache', JSON.stringify(cached));
+                        }
+                    }
+                } catch (e) { console.warn('Could not update providersCache', e); }
+
+                renderProviderProfile(currentProviderData);
+                notify('Thanks for the feedback!', 'success');
+                toggleRateModal(false);
+            } catch (e) {
+                alert(e.message || 'Rating failed');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerText = 'Submit Review'; }
+            }
+        }
+
+        // Make startChat more robust to use currentProviderData when providerDatabase is empty
+        function startChat() {
+            const params = new URLSearchParams(window.location.search);
+            const pid = params.get('provider') || (currentProviderData && currentProviderData.id);
+            if (!pid) return alert('No provider selected for chat.');
+            let prov = providerDatabase.find(p => p.id == pid);
+            if (!prov && currentProviderData) prov = { id: currentProviderData.id, name: currentProviderData.name, img: currentProviderData.img };
+            if (!prov) return alert('Provider not found.');
+
+            try {
+                localStorage.setItem('selectedProvider', JSON.stringify({ id: prov.id, name: prov.name, img: prov.img }));
+                if (!localStorage.getItem('currentUser')) {
+                    localStorage.setItem('currentUser', JSON.stringify({ id: 'user_123', role: 'user', name: 'Seeker', profileImage: '' }));
+                }
+            } catch (e) { console.warn('Could not persist chat context', e); }
+
+            window.location.href = 'providers/chat.html';
+        }
+
+        // --- 2. BACKEND INTEGRATION ---
+        async function fetchDashboardData() {
+            try {
+                await new Promise(resolve => setTimeout(resolve, 800));
+                
+                // Recover provider data from local storage user object + defaults
+                const u = getCurrentUser();
+                if (!u) throw new Error("No user logged in");
+
+                // Try to fetch real data by email before falling back to defaults
+                if (u.email) {
+                    const realData = await fetchProviderByEmail(u.email);
+                    if (realData) {
+                        // Ensure we get full profile details (ratings etc)
+                        const pid = realData.serviceProviderId || realData.id || realData._id || realData.providerId;
+                        let fullData = null;
+                        if (pid) fullData = await fetchProviderProfile(pid);
+
+                        currentProviderData = fullData || normalizeProviderData(realData);
+                        updateCurrentUserInStorage(currentProviderData);
+                        renderProviderProfile(currentProviderData);
+                        if (currentProviderData.conversations) renderConversations(currentProviderData.conversations);
+                        if (isViewingOwnProfile(currentProviderData)) loadConversations();
+                        document.getElementById('loading-state').classList.add('hidden');
+                        showPage('page-profile');
+                        return;
+                    }
+                }
+
+                currentProviderData = {
+                    id: u.id,
+                    name: u.name,
+                    email: u.email,
+                    role: u.role || 'Service Provider',
+                    skill: u.skill || 'Provider',
+                    loc: u.loc || 'Addis Ababa',
+                    phone: u.phone || '',
+                    img: u.profileImage || 'pic/default-avatar.jpg',
+                    bio: u.bio || 'Welcome to my profile.',
+                    stars: 0,
+                    reviews: 0,
+                    conversations: [] // Mock conversations for dashboard
+                };
+
+                renderProviderProfile(currentProviderData);
+                if (currentProviderData.conversations) {
+                    renderConversations(currentProviderData.conversations);
+                    if (isViewingOwnProfile(currentProviderData)) loadConversations();
+                }
+                document.getElementById('loading-state').classList.add('hidden');
+                showPage('page-profile');
+            } catch (error) {
+                console.error("Dashboard failed to sync:", error);
+                alert("Critical: Could not load provider profile.");
+            }
+        }
+
+        async function loadConversations() {
+            try {
+                const token = getAuthToken();
+                // Try server-backed conversations first (requires auth)
+                if (token) {
+                    try {
+                        const res = await fetch(`${API_BASE}/api/messages/conversations`, {
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (data.success && Array.isArray(data.data)) {
+                                renderConversations(data.data);
+                                return;
+                            }
+                        }
+                    } catch (err) {
+                        console.warn('Server conversations fetch failed, falling back to local storage', err);
+                    }
+                }
+
+                // LocalStorage fallback: aggregate chatHistory for the current provider
+                try {
+                    const chatHistory = JSON.parse(localStorage.getItem('chatHistory') || '[]');
+                    if (!Array.isArray(chatHistory)) throw new Error('chatHistory malformed');
+
+                    const provIdCandidates = [currentProviderData && (currentProviderData.serviceId || currentProviderData.id || currentProviderData.providerId)].filter(Boolean).map(String);
+                    if (provIdCandidates.length === 0) return renderConversations([]);
+
+                    // Find messages that belong to this provider
+                    const relevant = chatHistory.filter(m => provIdCandidates.some(id => String(m.providerId) === String(id)));
+
+                    // Group by senderId (users who messaged this provider)
+                    const bySender = {};
+                    relevant.forEach(m => {
+                        const sid = String(m.senderId || m.from || m.userId || m.user);
+                        if (!sid) return;
+                        if (!bySender[sid]) bySender[sid] = [];
+                        bySender[sid].push(m);
+                    });
+
+                    const users = JSON.parse(localStorage.getItem('users') || '[]');
+
+                    const convs = Object.keys(bySender).map(sid => {
+                        const msgs = bySender[sid].sort((a,b) => new Date(a.timestamp || a.time || a.date || 0) - new Date(b.timestamp || b.time || b.date || 0));
+                        const last = msgs[msgs.length - 1];
+                        // try to resolve a user name from local users list
+                        let name = null;
+                        try {
+                            if (Array.isArray(users)) {
+                                const found = users.find(u => String(u.id) === String(sid) || String(u.userId) === String(sid) || String(u.email) === String(sid));
+                                if (found) name = found.name || found.fullName || found.username || found.email;
+                            }
+                        } catch (e) { /* ignore */ }
+                        if (!name) name = `User ${sid}`;
+                        return {
+                            userId: sid,
+                            name,
+                            lastMessage: { content: last.content || last.message || last.text || '', timestamp: last.timestamp || last.time || last.date }
+                        };
+                    });
+
+                    renderConversations(convs);
+                    return;
+                } catch (err) {
+                    console.warn('Local conversations fallback failed', err);
+                    return renderConversations([]);
+                }
+            } catch (e) {
+                console.error("Failed to load conversations", e);
+            }
+        }
+
+        function renderProviderProfile(provider) {
+            const owner = isViewingOwnProfile(provider);
+            document.getElementById('nav-provider-name').textContent = provider.name;
+            document.getElementById('display-name').textContent = provider.name;
+            document.getElementById('display-role').textContent = provider.skill;
+            document.getElementById('display-loc').textContent = provider.loc;
+            // Prefer displayed phone from provider, otherwise try cached/session data
+            let phone = provider.phone || '';
+            if (!phone) {
+                try {
+                    const cached = JSON.parse(sessionStorage.getItem('providersCache') || 'null');
+                    if (Array.isArray(cached)) {
+                        const found = cached.find(x => String(x.serviceId) === String(provider.serviceId) || String(x.id) === String(provider.id) || String(x._id) === String(provider.id));
+                        if (found) phone = found.phone || found.contact || found.mobile || '';
+                    }
+                } catch (e) { /* ignore */ }
+            }
+            document.getElementById('display-phone').textContent = phone || 'N/A';
+            document.getElementById('display-email').textContent = provider.email;
+            document.getElementById('display-photo').src = provider.img;
+
+            if (provider.bio) {
+                document.getElementById('display-bio').textContent = provider.bio;
+            } else {
+                document.getElementById('bio-container').classList.add('hidden');
+            }
+
+            // Prefer authoritative averageRating when available. If missing, try to read a cached average from providersCache
+            let avgRating = (typeof provider.averageRating !== 'undefined' && provider.averageRating !== null) ? Number(provider.averageRating) : null;
+            if (avgRating === null) {
+                try {
+                    const cached = JSON.parse(sessionStorage.getItem('providersCache') || 'null');
+                    if (Array.isArray(cached)) {
+                        const found = cached.find(x => String(x.serviceId) === String(provider.serviceId) || String(x.id) === String(provider.id) || String(x._id) === String(provider.id) || String(x.email) === String(provider.email));
+                        if (found && (typeof found.averageRating !== 'undefined' && found.averageRating !== null)) {
+                            avgRating = Number(found.averageRating);
+                        }
+                    }
+                } catch (e) { /* ignore */ }
+            }
+
+            // If still null, fall back to provider.stars (legacy) — but only when there are reviews
+            const displayStarsSource = (avgRating !== null) ? Math.round(avgRating) : (provider.reviews ? Number(provider.stars || 0) : 0);
+            renderStars(displayStarsSource, provider.reviews);
+
+            // Update average rating display and configure action buttons
+            const avgEl = document.getElementById('avgRatingDisplay');
+            if (avgEl) {
+                if (avgRating !== null) {
+                    avgEl.textContent = `${avgRating.toFixed(1)}★` + (provider.reviews ? ` (${provider.reviews})` : '');
+                } else if (provider.reviews) {
+                    // no numeric average available, show rounded stars value
+                    avgEl.textContent = (displayStarsSource ? (displayStarsSource + '★') : '-') + (provider.reviews ? ` (${provider.reviews})` : '');
+                } else {
+                    avgEl.textContent = '-';
+                }
+            }
+
+            // Top action button: Rate Provider under the name
+            const rateBtn = document.getElementById('rateBtn');
+            if (rateBtn) {
+                // Providers should not rate themselves; hide the button if owner
+                if (owner) {
+                    rateBtn.style.display = 'none';
+                } else {
+                    rateBtn.style.display = 'inline-block';
+                    rateBtn.disabled = false;
+                    rateBtn.innerHTML = 'Rate Provider';
+                    rateBtn.onclick = () => toggleRateModal(true);
+                }
+            }
+
+            // Change Password Link Logic
+            const pwLink = document.getElementById('change-pw-link');
+            if (pwLink) {
+                pwLink.style.display = owner ? 'block' : 'none';
+            }
+
+            // Show Change Password only when the signed-in account is the owner of this profile
+            const pwCard = document.querySelector('.pw-card');
+            if (pwCard) {
+                if (owner) pwCard.style.display = 'block';
+                else pwCard.style.display = 'none';
+            }
+
+            // Bottom message button: Send Message (links to chat.html)
+            const msgBtn = document.getElementById('msgBtn');
+            if (msgBtn) {
+                if (owner) {
+                    msgBtn.innerHTML = '<i class="fa-regular fa-comment-dots"></i> View Messages';
+                    msgBtn.onclick = () => {
+                        showPage('page-messages');
+                        loadConversations();
+                    };
+                } else {
+                    msgBtn.innerHTML = '<i class="fa-regular fa-comment-dots"></i> Send Message';
+                    msgBtn.onclick = startChat;
+                }
+            }
+        }
+
+        // --- 3. UI RENDERING ---
+
+        async function fetchProviderProfile(providerId) {
+            if (!providerId) return null;
+
+            // First, try to find the provider in the cached data from providers.html
+            try {
+                const cached = JSON.parse(sessionStorage.getItem('providersCache') || 'null');
+                if (Array.isArray(cached)) {
+                    const found = cached.find(x => String(x.serviceId) === String(providerId) || String(x.id) === String(providerId) || String(x._id) === String(providerId));
+                    if (found) {
+                        console.log('Using cached provider data for id', providerId);
+                        try { document.getElementById('debugInfo').innerText = `Loaded from sessionStorage.providersCache id=${found.serviceId || found.id}`; } catch(e) {}
+                        return found;
+                    }
+                }
+            } catch (e) { console.warn('providersCache parse failed', e); }
+
+            // Try backend first (use raw providerId - may be numeric or string)
+            try {
+                console.log(`Fetching provider profile from ${API_BASE}/api/provider/${encodeURIComponent(providerId)}`);
+                const headers = {};
+                const token = getAuthToken(); if (token) headers['Authorization'] = `Bearer ${token}`;
+                const res = await fetch(`${API_BASE}/api/provider/${encodeURIComponent(providerId)}`, { credentials: 'include', headers });
+
+                if (res.ok) {
+                    const body = await res.json().catch(() => ({}));
+                    // detect whether the response looks like a ServiceProvider record
+                    const looksLikeProvider = Boolean(body.serviceType || body.service || body.skill || body.phone || body.location || body.profileImage || body.faydaId || body.providerId || body.serviceProviderId);
+                    if (!looksLikeProvider) {
+                        console.warn('API returned a non-provider object for id', providerId, 'attempting to resolve via list by email/user...');
+                        // If API returned a user-like object (only email), try to find the provider entry by email in the provider list
+                        const emailKey = body.email || (body.user && body.user.email) || null;
+                        if (emailKey) {
+                            try {
+                                const listRes2 = await fetch(`${API_BASE}/api/provider/`, { credentials: 'include', headers });
+                                if (listRes2.ok) {
+                                    const listBody2 = await listRes2.json().catch(()=>({}));
+                                    const list2 = listBody2.data || listBody2.providers || listBody2 || [];
+                                    const foundByEmail = Array.isArray(list2) ? list2.find(x => String(x.email) === String(emailKey) || String(x.user?.email) === String(emailKey)) : null;
+                                    if (foundByEmail) {
+                                        console.log('Resolved provider via email lookup from API list fallback:', foundByEmail);
+                                        const prov2 = {
+                                            serviceId: foundByEmail.serviceProviderId || foundByEmail.id || foundByEmail._id || foundByEmail.providerId || null,
+                                            id: foundByEmail.serviceProviderId || foundByEmail.id || foundByEmail._id || foundByEmail.providerId || null,
+                                            name: foundByEmail.fullName || foundByEmail.name || foundByEmail.user?.fullName || '',
+                                            skill: foundByEmail.serviceType || foundByEmail.skill || foundByEmail.service || '',
+                                            loc: foundByEmail.location || foundByEmail.loc || foundByEmail.address || '',
+                                            phone: foundByEmail.phone || foundByEmail.phoneNumber || foundByEmail.contact || foundByEmail.mobile || '',
+                                            email: foundByEmail.email || foundByEmail.user?.email || '',
+                                            img: foundByEmail.profileImage || foundByEmail.img || foundByEmail.image || 'pic/default-avatar.jpg',
+                                            bio: foundByEmail.bio || foundByEmail.description || '',
+                                            averageRating: (typeof foundByEmail.averageRating !== 'undefined' && foundByEmail.averageRating !== null) ? Number(foundByEmail.averageRating) : null,
+                                            stars: foundByEmail.averageRating ? Math.round(foundByEmail.averageRating) : (foundByEmail.stars || 0),
+                                            reviews: foundByEmail.ratingCount || (Array.isArray(foundByEmail.ratings) ? foundByEmail.ratings.length : (foundByEmail.reviews || 0))
+                                        };
+                                        prov2.id = prov2.serviceId || prov2.id || Date.now();
+                                        try { document.getElementById('debugInfo').innerText = `Resolved from list by email using id=${prov2.id}`; } catch(e) {}
+                                        return prov2;
+                                    }
+                                }
+                            } catch (e) { console.warn('Email-based list lookup failed', e); }
+                        }
+                        console.warn('API returned a non-provider object for id', providerId, 'falling back to list/local');
+                    } else {
+                        const prov = {
+                            // preserve authoritative service id when present
+                            serviceId: body.serviceProviderId || body.id || body._id || body.providerId || null,
+                            id: body.serviceProviderId || body.id || body._id || body.providerId || null,
+                            name: body.fullName || body.name || body.user?.fullName || '',
+                            skill: body.serviceType || body.skill || body.service || '',
+                            loc: body.location || body.loc || body.address || '',
+                            phone: body.phone || body.phoneNumber || body.contact || body.mobile || '',
+                            email: body.email || body.user?.email || '',
+                            img: body.profileImage || body.img || body.image || 'pic/default-avatar.jpg',
+                            bio: body.bio || body.description || '',
+                            averageRating: (typeof body.averageRating !== 'undefined' && body.averageRating !== null) ? Number(body.averageRating) : null,
+                            stars: body.averageRating ? Math.round(body.averageRating) : (body.stars || 0),
+                            reviews: body.ratingCount || (Array.isArray(body.ratings) ? body.ratings.length : (body.reviews || 0))
+                        };
+                        // ensure a stable id property for legacy code
+                        prov.id = prov.serviceId || prov.id || Date.now();
+                        // debug info
+                        try { document.getElementById('debugInfo').innerText = `Loaded from API using id=${prov.id}`; } catch (e) {}
+                        return prov;
+                    }
+                }
+
+                // If 404, try list and local fallbacks
+                if (res.status === 404) {
+                    console.warn(`Provider ${providerId} not found on server (404). Trying list/local fallbacks.`);
+                    // list fallback
+                    try {
+                        const listRes = await fetch(`${API_BASE}/api/provider/`, { credentials: 'include', headers });
+                        if (listRes.ok) {
+                            const listBody = await listRes.json().catch(()=>({}));
+                            const list = listBody.data || listBody.providers || listBody || [];
+                            const found = Array.isArray(list) ? list.find(x => String(x.id) === String(providerId) || String(x._id) === String(providerId) || String(x.providerId) === String(providerId) || String(x.serviceProviderId) === String(providerId) || String(x.userId) === String(providerId) || String(x.serviceId) === String(providerId)) : null;
+                            if (found) {
+                                console.warn('Found provider in list fallback, using it:', found);
+                                const out = {
+                                    serviceId: found.id || found._id || found.providerId || found.serviceProviderId || null,
+                                    id: found.id || found._id || found.providerId || Date.now(),
+                                    name: found.fullName || found.name || found.user?.fullName || '',
+                                    skill: found.serviceType || found.skill || found.service || '',
+                                    loc: found.location || found.loc || found.address || '',
+                                    phone: found.phone || found.contact || '',
+                                    email: found.email || found.user?.email || '',
+                                    img: found.profileImage || found.img || found.image || 'pic/default-avatar.jpg',
+                                    bio: found.bio || found.description || '',
+                                    averageRating: (typeof found.averageRating !== 'undefined' && found.averageRating !== null) ? Number(found.averageRating) : null,
+                                    stars: found.averageRating ? Math.round(found.averageRating) : (found.stars || 0),
+                                    reviews: Array.isArray(found.ratings) ? found.ratings.length : (found.reviews || 0)
+                                };
+                                out.id = out.serviceId || out.id;
+                                try { document.getElementById('debugInfo').innerText = `Loaded from list fallback using id=${out.id}`; } catch(e) {}
+                                return out;
+                            }
+                        }
+                    } catch (e) { console.warn('List fallback failed', e); }
+
+                    // local fallback via in-memory providers (if available)
+                    if (window.providerDatabase) {
+                        const local = window.providerDatabase.find(x => String(x.serviceId) === String(providerId) || String(x.id) === String(providerId) || String(x._id) === String(providerId));
+                        if (local) {
+                            console.warn('Using local provider data as fallback for id', providerId);
+                            try { document.getElementById('debugInfo').innerText = `Loaded from local providerDatabase using id=${local.id}`; } catch(e) {}
+                            return local;
+                        }
+                    }
+                    // sessionStorage cache fallback (providers page writes this)
+                    try {
+                        const cached = JSON.parse(sessionStorage.getItem('providersCache') || 'null');
+                        if (Array.isArray(cached)) {
+                            const c = cached.find(x => String(x.serviceId) === String(providerId) || String(x.id) === String(providerId) || String(x._id) === String(providerId));
+                            if (c) {
+                                console.warn('Using sessionStorage providersCache as fallback for id', providerId);
+                                return c;
+                            }
+                        }
+                    } catch (e) { console.warn('providersCache parse failed', e); }
+
+                console.warn('Provider not found (404).');
+                    return null;
+                }
+
+                // Other non-ok responses: try list fallback next
+                const text = await res.text().catch(() => '');
+                console.error(`Failed to fetch provider (${res.status}):`, text);
+
+                try {
+                    const listRes = await fetch(`${API_BASE}/api/provider/`, { credentials: 'include', headers });
+                    if (listRes.ok) {
+                        const listBody = await listRes.json().catch(()=>({}));
+                        const list = listBody.data || listBody.providers || listBody || [];
+                        const found = Array.isArray(list) ? list.find(x => String(x.id) === String(providerId) || String(x._id) === String(providerId) || String(x.providerId) === String(providerId) || String(x.serviceProviderId) === String(providerId) || String(x.userId) === String(providerId) || String(x.serviceId) === String(providerId)) : null;
+                        if (found) {
+                            console.warn('Found provider in list fallback, using it:', found);
+                            const out = {
+                                serviceId: found.id || found._id || found.providerId || found.serviceProviderId || null,
+                                id: found.id || found._id || found.providerId || Date.now(),
+                                name: found.fullName || found.name || found.user?.fullName || '',
+                                skill: found.serviceType || found.skill || found.service || '',
+                                loc: found.location || found.loc || found.address || '',
+                                phone: found.phone || found.contact || '',
+                                email: found.email || found.user?.email || '',
+                                img: found.profileImage || found.img || found.image || 'pic/default-avatar.jpg',
+                                bio: found.bio || found.description || '',
+                                averageRating: (typeof found.averageRating !== 'undefined' && found.averageRating !== null) ? Number(found.averageRating) : null,
+                                stars: found.averageRating ? Math.round(found.averageRating) : (found.stars || 0),
+                                reviews: Array.isArray(found.ratings) ? found.ratings.length : (found.reviews || 0)
+                            };
+                            out.id = out.serviceId || out.id;
+                            return out;
+                        }
+                    }
+                } catch (e) { console.warn('List fallback failed', e); }
+
+                // local fallback via in-memory providers
+                if (window.providerDatabase) {
+                    const local = window.providerDatabase.find(x => String(x.serviceId) === String(providerId) || String(x.id) === String(providerId) || String(x._id) === String(providerId));
+                    if (local) return local;
+                }
+                // sessionStorage cache fallback
+                try {
+                    const cached = JSON.parse(sessionStorage.getItem('providersCache') || 'null');
+                    if (Array.isArray(cached)) {
+                        const c = cached.find(x => String(x.serviceId) === String(providerId) || String(x.id) === String(providerId) || String(x._id) === String(providerId));
+                        if (c) return c;
+                    }
+                } catch (err) { console.warn('providersCache parse failed', err); }
+
+                if (!window.__SUPPRESS_PROVIDER_REDIRECT) {
+                    alert('Could not load provider profile.');
+                    window.location.href = 'providers/providers.html';
+                    return null;
+                }
+                return null;
+            } catch (e) {
+                console.error('fetchProviderProfile network/error:', e);
+                // Network error - try list fallback then local
+                try {
+                        const listRes = await fetch(`${API_BASE}/api/provider/`, { credentials: 'include', headers });
+                    if (listRes.ok) {
+                        const listBody = await listRes.json().catch(()=>({}));
+                        const list = listBody.data || listBody.providers || listBody || [];
+                        const found = Array.isArray(list) ? list.find(x => String(x.id) === String(providerId) || String(x._id) === String(providerId) || String(x.providerId) === String(providerId) || String(x.serviceProviderId) === String(providerId) || String(x.userId) === String(providerId) || String(x.serviceId) === String(providerId)) : null;
+                        if (found) {
+                            console.warn('Found provider from list fallback during network error', found);
+                            const out = {
+                                serviceId: found.id || found._id || found.providerId || found.serviceProviderId || null,
+                                id: found.id || found._id || found.providerId || Date.now(),
+                                name: found.fullName || found.name || found.user?.fullName || '',
+                                skill: found.serviceType || found.skill || found.service || '',
+                                loc: found.location || found.loc || found.address || '',
+                                phone: found.phone || found.contact || '',
+                                email: found.email || found.user?.email || '',
+                                img: found.profileImage || found.img || found.image || 'pic/default-avatar.jpg',
+                                bio: found.bio || found.description || '',
+                                averageRating: (typeof found.averageRating !== 'undefined' && found.averageRating !== null) ? Number(found.averageRating) : null,
+                                stars: found.averageRating ? Math.round(found.averageRating) : (found.stars || 0),
+                                reviews: Array.isArray(found.ratings) ? found.ratings.length : (found.reviews || 0)
+                            };
+                            out.id = out.serviceId || out.id;
+                            return out;
+                        }
+                    }
+                } catch (e2) {
+                    console.warn('List fallback failed due to network error', e2);
+                }
+
+                const local = providerDatabase.find(p => String(p.serviceId) === String(providerId) || String(p.id) === String(providerId) || String(p._id) === String(providerId));
+                if (local) {
+                    console.warn('Network error while fetching provider; using local fallback for id', providerId);
+                    return local;
+                }
+
+                // sessionStorage cache fallback
+                try {
+                    const cached = JSON.parse(sessionStorage.getItem('providersCache') || 'null');
+                    if (Array.isArray(cached)) {
+                        const c = cached.find(x => String(x.serviceId) === String(providerId) || String(x.id) === String(providerId) || String(x._id) === String(providerId));
+                        if (c) {
+                            console.warn('Using sessionStorage providersCache as fallback for id', providerId);                            try { document.getElementById('debugInfo').innerText = `Loaded from sessionStorage.providersCache id=${c.serviceId || c.id}`; } catch(e) {}                            return c;
+                        }
+                    }
+                } catch (err) { console.warn('providersCache parse failed', err); }
+
+                console.error('Could not load provider profile (network/error).');
+                return null;
+            }
+        }
+
+        function renderConversations(list) {
+            const container = document.getElementById('conversations-list');
+            container.innerHTML = list.map(c => `
+                <div style="padding:20px; cursor:pointer; display:flex; align-items:center; gap:15px; border-bottom:1px solid #eee; transition: background 0.2s;" 
+                     onclick="window.location.href='providers/chat.html?user=${c.userId}&name=${encodeURIComponent(c.name || 'User')}'" onmouseover="this.style.background='#f9fafb'" onmouseout="this.style.background='transparent'">
+                    <div class="user-initial-avatar">${(c.name || 'U').charAt(0).toUpperCase()}</div>
+                    <div style="flex:1;">
+                        <h4 style="font-weight:600; font-size:15px;">${c.name || 'User'}</h4>
+                        <p style="font-size:13px; color:var(--text-muted); margin-top:2px;">${c.lastMessage ? (c.lastMessage.content || 'Sent an image') : 'Start chatting'}</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right" style="color:#D1D5DB;"></i>
+                </div>
+            `).join('');
+        }
+
+        // --- 4. NAVIGATION & ACTIONS ---
+
+        function showPage(id) {
+            document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            window.scrollTo(0,0);
+        }
+
+        function renderStars(rating, count) {
+            const container = document.getElementById('display-rating-container');
+            // If there are no reviews, show a friendly placeholder
+            if (!count || Number(count) === 0) {
+                container.innerHTML = "<span>No reviews yet</span>";
+                return;
+            }
+            const r = Number.isFinite(Number(rating)) ? Math.round(Number(rating)) : 0;
+            const filledStars = '★'.repeat(Math.max(0, Math.min(5, r)));
+            const emptyStars = '☆'.repeat(Math.max(0, 5 - Math.max(0, Math.min(5, r))));
+            container.innerHTML = `<span style="color:#f6ad55;">${filledStars}</span><span style="color:#e2e8f0;">${emptyStars}</span> <span>(${count} Reviews)</span>`;
+        }
+
+        // --- 4. NAVIGATION & ACTIONS ---
+        function showPage(id) {
+            document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            window.scrollTo(0,0);
+        }
+
+        function toggleLogout(show) {
+            document.getElementById('logout-overlay').style.display = show ? 'flex' : 'none';
+        }
+
+        async function performLogout() {
+            try {
+                await fetch(`${API_BASE}/api/auth/logout`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ role: 'provider' }) });
+            } catch (e) { console.warn('Logout request failed', e); }
+            localStorage.removeItem('providerLoggedIn');
+            window.location.href='homepage.html';
+        }
+
+        async function handlePasswordUpdate() {
+            const btn = document.getElementById('btn-pw-submit');
+            const curr = document.getElementById('curr-pw').value;
+            const newPw = document.getElementById('new-pw').value;
+            const conf = document.getElementById('conf-pw').value;
+
+            if (!curr || !newPw || !conf) return notify("All fields are required.", "error");
+            if (newPw.length < 8) return notify("Security Policy: New password must be at least 8 characters.", "error");
+            if (newPw !== conf) return notify("Passwords do not match.", "error");
+
+            btn.disabled = true;
+            btn.textContent = "Updating...";
+
+            const token = getAuthToken();
+            if (!token) {
+                notify("Session expired. Please login again.", "error");
+                btn.disabled = false;
+                btn.textContent = "Update Password";
+                return;
+            }
+
+            const currentUser = getCurrentUser() || {};
+            const providerEmail = currentUser.email || (currentProviderData && currentProviderData.email) || null;
+            const providerId = currentUser.id || (currentProviderData && (currentProviderData.serviceId || currentProviderData.id)) || null;
+
+            // Expanded candidate endpoints/payloads to try (in order of likelihood)
+            const candidates = [
+                // Provider Specific
+                { url: `${API_BASE}/api/auth/provider/change-password`, method: 'POST', body: { email: providerEmail, currentPassword: curr, newPassword: newPw } },
+                { url: `${API_BASE}/api/auth/provider/change-password`, method: 'POST', body: { email: providerEmail, oldPassword: curr, newPassword: newPw } },
+                { url: `${API_BASE}/api/auth/provider/update-password`, method: 'POST', body: { email: providerEmail, currentPassword: curr, newPassword: newPw } },
+                
+                // Generic Auth (User/Provider shared)
+                { url: `${API_BASE}/api/auth/change-password`, method: 'POST', body: { currentPassword: curr, newPassword: newPw } },
+                { url: `${API_BASE}/api/auth/change-password`, method: 'POST', body: { oldPassword: curr, newPassword: newPw } },
+                
+                // Direct Resource Update (Common in simple APIs)
+                { url: `${API_BASE}/api/provider/${providerId}`, method: 'PATCH', body: { password: newPw } },
+                { url: `${API_BASE}/api/provider/${providerId}`, method: 'PUT', body: { password: newPw } },
+                { url: `${API_BASE}/api/users/${providerId}`, method: 'PATCH', body: { password: newPw } }
+            ];
+
+            let errors = [];
+            
+            try {
+                for (const c of candidates) {
+                    if (c.url.includes('/null') || c.url.includes('/undefined')) continue;
+
+                    try {
+                        const res = await fetch(c.url, {
+                            method: c.method || 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                            credentials: 'include',
+                            body: JSON.stringify(c.body)
+                        });
+
+                        let body = null;
+                        try { body = await res.json(); } catch (e) { try { body = await res.text(); } catch (e2) { body = null; } }
+
+                        if (res.ok) {
+                            notify((body && (body.message || body.msg)) || "Security Update: Password has been successfully changed.", "success");
+                            document.getElementById('curr-pw').value = '';
+                            document.getElementById('new-pw').value = '';
+                            document.getElementById('conf-pw').value = '';
+                            showPage('page-profile');
+                            return;
+                        } else {
+                            const serverMsg = (typeof body === 'object' && (body.message || body.error || body.msg)) || body || `HTTP ${res.status}`;
+                            errors.push({ status: res.status, msg: serverMsg, url: c.url });
+                            console.warn(`Endpoint ${c.url} failed: ${serverMsg}`);
+                        }
+                    } catch (innerErr) {
+                        console.warn(`Request to ${c.url} errored`, innerErr);
+                    }
+                }
+
+                // Prioritize errors: 400 (Bad Request - likely correct endpoint, wrong data) > 401/403 > 404
+                errors.sort((a, b) => {
+                    const score = (s) => {
+                        if (s === 400 || s === 422) return 10; // Validation error (e.g. wrong old password)
+                        if (s === 401 || s === 403) return 5;  // Auth error
+                        if (s === 404) return 1;               // Not found
+                        return 2;
+                    };
+                    return score(b.status) - score(a.status);
+                });
+
+                const bestError = errors.length > 0 ? errors[0].msg : "Failed to update password. Please try again later.";
+                notify(bestError, "error");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Update Password";
+            }
+        }
+
+        // Robust startChat: prefer URL provider param, fall back to currentProviderData
+        function startChat() {
+            const params = new URLSearchParams(window.location.search);
+            const pid = params.get('provider') || (currentProviderData && (currentProviderData.serviceId || currentProviderData.id));
+            if (!pid) return alert('No provider selected for chat.');
+            let prov = (Array.isArray(providerDatabase) && providerDatabase.find(p => String(p.id) === String(pid))) || null;
+            if (!prov && currentProviderData) prov = { id: currentProviderData.serviceId || currentProviderData.id, name: currentProviderData.name, img: currentProviderData.img };
+            if (!prov) {
+                // try session cache
+                try {
+                    const cached = JSON.parse(sessionStorage.getItem('providersCache') || 'null');
+                    if (Array.isArray(cached)) prov = cached.find(p => String(p.serviceId) === String(pid) || String(p.id) === String(pid) || String(p._id) === String(pid));
+                } catch (err) { console.warn('providersCache parse failed', err); }
+            }
+            if (!prov) return alert('Provider not found.');
+
+            try {
+                localStorage.setItem('selectedProvider', JSON.stringify({ id: prov.id, name: prov.name, img: prov.img }));
+                if (!localStorage.getItem('currentUser')) {
+                    localStorage.setItem('currentUser', JSON.stringify({ id: 'user_123', role: 'user', name: 'Seeker', profileImage: '' }));
+                }
+            } catch (e) { console.warn('Could not persist chat context', e); }
+
+            window.location.href = 'providers/chat.html';
+        }
+    </script>
+</body>
+</html>

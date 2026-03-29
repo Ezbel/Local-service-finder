@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kehlot - Providers & Chat</title>
+<style>
+/* --- 1. ORIGINAL CSS (UNTOUCHED) --- */
+:root { --kihlot-teal: #0F98B3;--kihlot-teal-light: #9edee4;--text-dark: #0f172a;
+--text-gray: #64748b;}body {background: #f8fafc;color: var(--text-dark);
+font-family: 'Inter', sans-serif;margin: 0;}.kehlot-header {background: white;
+border-bottom: 1px solid #eef2f6;padding: 12px 5%;display: flex;
+justify-content: space-between;align-items: center;
+position: sticky;top: 0;z-index: 100;}.header-left { display: flex; align-items: center; cursor: pointer; gap: 10px; }.brand-logo-img { height: 45px; width: auto;
+border-radius: 4px; }.brand-name { font-size: 1.4rem; font-weight: 800; color: var(--kihlot-teal); }.header-right { display: flex; gap: 20px; font-weight: 600; align-items: center;
+}.user-meta, .logout-link, .recent-link { display: flex; align-items: center; gap: 5px; cursor: pointer; }.content-wrapper { max-width: 800px; margin: 0 auto;
+padding: 30px 20px; }.view { display: none; }.view.active { display: block; }
+.category-header-row { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.icon-sq-inline { background: #f1f5f9; width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+}.title-large { margin: 0; font-size: 1.5rem; font-weight: 800; }.search-box { background: white; border: 1px solid #d1d5db;
+border-radius: 14px; display: flex; align-items: center; padding: 12px 18px; margin-bottom: 25px; max-width: 500px;}.search-icon-svg { color: #64748b; margin-right: 12px; display: flex;
+align-items: center; }
+.search-box input { border: none; outline: none; font-size: 1rem; color: #475569; width: 100%; background: transparent; }.selection-grid { display: grid;
+grid-template-columns: 1fr; gap: 12px; }
+.option-card { background: white; border: 1.5px solid #eef2f6; border-radius: 12px; padding: 15px 20px; display: flex; align-items: center; cursor: pointer;
+transition: all 0.25s ease; overflow: hidden; max-width: 100%; }
+.option-card:hover { border-color: var(--kihlot-teal-light); box-shadow: 0 10px 20px rgba(0, 0, 0, 0.06); transform: translateY(-2px); }.option-card.selected { border-color: var(--kihlot-teal); background: #f0fbfc;
+}.option-card img { max-width: 100%; }.icon-sq { background: #f1f5f9; width: 45px; height: 45px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; margin-right: 20px;
+}
+.radio-indicator { margin-left: auto; width: 22px; height: 22px; border: 2px solid #cbd5e1; border-radius: 50%; }.option-card.selected .radio-indicator { border-color: var(--kihlot-teal);
+background: var(--kihlot-teal); box-shadow: inset 0 0 0 4px white; }.profile-card-full { background: white; border-radius: 24px; overflow: hidden;
+box-shadow: 0 10px 25px rgba(0,0,0,0.05); }.teal-banner-strip { background: var(--kihlot-teal); height: 130px; }.profile-main-area { padding: 0 30px 40px 30px; margin-top: -60px;
+text-align: center; }.floating-avatar { width: 110px; height: 110px; border-radius: 20px; border: 5px solid white; object-fit: cover; background: white;
+}.detail-name { font-size: 1.8rem; font-weight: 800; margin: 15px 0 5px 0; }.rating-row { display: flex; justify-content: center; align-items: center;
+gap: 8px; margin-bottom: 20px; }.stars-gold { color: #f6ad55; font-size: 1.2rem; }.stars-gray { color: #e2e8f0; font-size: 1.2rem; }.modal-overlay { position: fixed;
+top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; }
+.modal-content { background: white; padding: 30px; border-radius: 20px; width: 90%; max-width: 380px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+}.interactive-stars { font-size: 2.8rem; cursor: pointer; color: #cbd5e1; margin-bottom: 20px; display: flex; justify-content: center; gap: 5px; }.btn-rate-open { background: var(--kihlot-teal);
+color: white; border: none; padding: 8px 25px; border-radius: 20px; font-weight: 700; cursor: pointer; margin-bottom: 25px; }
+.btn-modal-submit { background: var(--kihlot-teal); color: white; border: none; width: 100%; padding: 15px; border-radius: 12px; font-weight: 700; cursor: pointer; margin-top: 10px;
+}
+.contact-info-box { text-align: left; background: #f8fafc; border-radius: 16px; padding: 20px; margin-bottom: 25px; }.info-item { margin-bottom: 10px; font-size: 0.95rem; display: flex;
+gap: 10px; align-items: center; }.about-box-inline { border-top: 1px solid #e2e8f0; margin-top: 15px; padding-top: 15px; }.about-box-inline h3 { font-size: 1rem;
+font-weight: 800; margin-bottom: 8px; color: var(--text-dark); }.about-box-inline p { font-size: 0.9rem; color: var(--text-gray); line-height: 1.5; margin: 0; }
+.btn-message-large { background: var(--kihlot-teal); color: white; border: none; width: 100%; padding: 18px; border-radius: 16px; font-weight: 700; cursor: pointer; display: flex;
+align-items: center; justify-content: center; gap: 10px; }.nav-back { background: none; border: none; color: var(--text-gray); cursor: pointer; font-weight: 600; margin-bottom: 20px;
+}
+.telegram-chat { background: white; height: 75vh; border-radius: 24px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #eee;
+}.chat-header { background: var(--kihlot-teal); color: white; padding: 15px; display: flex; align-items: center; gap: 10px; }
+.chat-avatar { width: 40px; height: 40px; border-radius: 50%; border: 2px solid white; }
+.chat-body { flex: 1; background: #e7ebf0; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+.msg-sent { background: #effdde; align-self: flex-end; padding: 10px 15px; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); position: relative; max-width: 75%; display: flex; flex-direction: column; align-items: flex-end; }
+.delete-icon-wrap { cursor: pointer; margin-top: 4px; display: flex; flex-direction: column; align-items: center; color: #64748b; font-size: 10px; }
+.chat-img-msg { max-width: 200px; border-radius: 8px; cursor: pointer; display: block; }
+.chat-footer { padding: 15px; display: flex; background: white; gap: 10px; border-top: 1px solid #eee; align-items: center; }
+.chat-footer input { flex: 1; border: 1px solid #ddd; padding: 12px; border-radius: 12px; outline: none; }
+.send-btn, .attachment-btn { background: none; border: none; cursor: pointer; display: flex; align-items: center; }
+.btn-yes-logout { background: #ff4d4d; color: white; border: none; padding: 14px; border-radius: 12px; font-weight: 700; width: 100%; cursor: pointer; margin-top: 10px;
+}
+.img-popup-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index: 2000; display:none; align-items:center; justify-content:center; }
+.img-popup-overlay img { max-width: 90%; max-height: 90%; border-radius: 10px; }
+/* Inline confirmation message (from index) */
+.confirmation-msg { max-width: 800px; margin: 12px auto 0 auto; padding: 12px 16px; background: #e6f7ec; color: #1f7a3a; border: 1px solid #b6e2c1; border-radius: 10px; font-weight: 600; display: none; }
+.ui-feedback-banner { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); padding: 10px 20px; border-radius: 8px; color: white; font-weight: 600; z-index: 2000; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.bg-success { background: #10b981; }
+.bg-error { background: #ef4444; }
+</style>
+</head>
+<body>
+<div id="feedbackBanner" class="ui-feedback-banner"></div>
+<div id="imgPopup" class="img-popup-overlay" onclick="this.style.display='none'"><img id="popupTarget" src=""></div>
+<div id="logoutModal" class="modal-overlay">
+<div class="modal-content">
+<h2>Logout</h2>
+<p style="color:var(--text-gray)">Are you sure you want to exit Kehlot?</p>
+<button class="btn-yes-logout" onclick="logout()">Yes, Exit</button>
+<button style="margin-top:15px; background:none; border:none; color:var(--text-gray); cursor:pointer;" onclick="toggleLogout(false)">Cancel</button>
+</div>
+</div>
+<div id="rateModal" class="modal-overlay">
+<div class="modal-content">
+<h2 style="margin-top:0">Rate Experience</h2>
+<p style="color: var(--text-gray);">How would you rate this provider?</p>
+<div class="interactive-stars" id="rating-stars">
+<span onclick="setRating(1)">☆</span><span onclick="setRating(2)">☆</span><span onclick="setRating(3)">☆</span><span onclick="setRating(4)">☆</span><span onclick="setRating(5)">☆</span>
+</div>
+<button id="submitRatingBtn" class="btn-modal-submit" onclick="submitRating()">Submit Review</button> <button style="margin-top:15px; background:none; border:none; color:var(--text-gray); cursor:pointer;" onclick="toggleModal(false)">Cancel</button>
+</div>
+</div>
+<nav class="kehlot-header">
+<div class="header-left" onclick="showView('listing')">
+<img src="./images/logo.jpg" alt="Kehlot Logo" class="brand-logo-img" onerror="this.style.display='none';">
+<span class="brand-name">Kehlot</span>
+</div>
+<div class="header-right">
+<span class="user-meta">
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F98B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+<span id="header-username">user</span>
+</span>
+<span class="recent-link" onclick="handleRecentChats()">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F98B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+</span>
+<span class="logout-link" onclick="toggleLogout(true)">
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F98B3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+Logout
+</span>
+</div>
+</nav>
+<div id="confirmationMsg" class="confirmation-msg"></div>
+<main class="content-wrapper">
+<section id="view-listing" class="view active">
+<button class="nav-back" onclick="location.href='../categories.html'">← Back to Categories</button>
+</section>
+<section id="view-details" class="view">
+<button class="nav-back" onclick="showView('listing')">← Back to List</button>
+<div class="profile-card-full">
+<div class="teal-banner-strip"></div>
+<div class="profile-main-area">
+<img id="p-img" src="" class="floating-avatar">
+<h2 class="detail-name" id="p-name">---</h2>
+<div class="rating-row">
+<span class="stars-gold" id="star-row-detail">★★★★☆</span>
+<span style="color:var(--text-gray); font-size:0.9rem" id="p-reviews">0 reviews</span>
+</div>
+<button class="btn-rate-open" onclick="toggleModal(true)">Rate Provider</button>
+<div class="contact-info-box">
+  
+  <div class="info-item"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F98B3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span id="p-loc">---</span></div>
+  <div class="info-item"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F98B3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span id="p-phone">---</span></div>
+  <div class="info-item"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F98B3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span id="p-email">---</span></div>
+  <div class="about-box-inline"><h3>Bio</h3><p id="p-bio">---</p></div>
+</div>
+<button id="message-btn" class="btn-message-large" onclick="handleMessageBtn()">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+<span id="message-btn-text">Send Message</span>
+</button>
+</div>
+</div>
+</section>
+
+<section id="view-recent-messages" class="view">
+<button class="nav-back" onclick="showView('listing')">← Back</button>
+<h1 class="main-heading">Recent Messages</h1>
+<div id="recent-list" class="selection-grid">
+  <p style="text-align:center; color:var(--text-gray); padding:20px;">There is no recent message.</p>
+</div>
+</section>
+
+</main>
+<script>
+/* --- APP STATE --- */
+/* --- APP STATE --- */
+const AppState = {
+    currentUser: { id: 1, name: "user", role: "customer" },
+    selectedCategory: { name: "", icon: "" },
+    currentProvider: null,
+    chatHistory: [], // Structure: {providerId, messages[]} 
+    userRating: 0,
+    isProcessing: false // ADDED: Global lock for async operations
+};
+
+let providerDatabase = [
+
+]; // Default provider store (will be replaced by server data when available)
+
+/* --- API SERVICE CONTRACTS (MOCK) --- */
+const API = {
+    async fetchProviders(filters) {
+        await new Promise(r => setTimeout(r, 400));
+        let data = providerDatabase;
+        if (filters.skill) data = data.filter(p => p.skill === filters.skill);
+        if (filters.search) {
+            const s = filters.search.toLowerCase();
+            // Search by location only
+            data = data.filter(p => p.loc.toLowerCase().includes(s));
+        }
+        return { success: true, data };
+    },
+
+    async submitReview(payload) {
+        // FIXED: Explicit payload validation
+        if (!payload.providerId || !payload.stars || payload.stars < 1) {
+            throw new Error("Invalid review data: Stars required.");
+        }
+        await new Promise(r => setTimeout(r, 600));
+        return { 
+            success: true, 
+            message: "Review submitted successfully.",
+            newAverage: Math.min(5, payload.stars),
+            newTotal: 1
+        };
+    },
+
+    async postMessage(payload) {
+        // FIXED: Context and Content validation
+        if (!payload.providerId || !payload.content) {
+            throw new Error("Message failed: Recipient or content missing.");
+        }
+        await new Promise(r => setTimeout(r, 300));
+        
+        // Save message to localStorage
+        const messageData = { 
+            ...payload, 
+            id: Date.now(), 
+            timestamp: new Date().toISOString(),
+            senderId: AppState.currentUser.id,
+            type: 'text'
+        };
+        
+        const chatHistory = JSON.parse(localStorage.getItem('chatHistory')) || [];
+        chatHistory.push(messageData);
+        localStorage.setItem('chatHistory', JSON.stringify(chatHistory));
+        
+        return { 
+            success: true, 
+            data: messageData 
+        };
+    },
+
+    async deleteMessage(id) {
+        await new Promise(r => setTimeout(r, 200));
+        return { success: true };
+    }
+};
+
+
+
+/* --- CORE FUNCTIONS --- */
+function notify(msg, type='success') {
+    const b = document.getElementById('feedbackBanner');
+    b.innerText = msg;
+    b.className = `ui-feedback-banner bg-${type}`;
+    b.style.display = 'block';
+    setTimeout(() => b.style.display = 'none', 3000);
+}
+
+function showConfirmation(message) {
+    const box = document.getElementById('confirmationMsg');
+    if(!box) return;
+    box.textContent = message;
+    box.style.display = 'block';
+    setTimeout(() => { box.style.display = 'none'; }, 3000);
+}
+
+function showView(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    const target = document.getElementById(`view-${id}`);
+    if(target) target.classList.add('active');
+    if (id === 'listing') initializeCategoryView();
+}
+
+/* --- URL PARAMETER HANDLING --- */
+const API_BASE = "http://localhost:5000";
+
+// Normalize category names to the server-expected values and provide a user-friendly display name
+function normalizeCategories(arr) {
+    if (!Array.isArray(arr)) return [];
+    const map = {
+        'electrical': 'Electrician',
+        'electrician': 'Electrician',
+        'plumbing': 'Plumber',
+        'plumber': 'Plumber',
+        'cleaning': 'Cleaner',
+        'cleaner': 'Cleaner',
+        'mechanics': 'Mechanic',
+        'mechanic': 'Mechanic',
+        'painting': 'Painting',
+        'painter': 'Painting',
+        'painting_contractor': 'Painting',
+        'painting-contractor': 'Painting',
+        'carpentry': 'Carpenter',
+        'carpenter': 'Carpenter'
+    };
+    return arr.map(s => (s || '').toString().trim()).filter(Boolean).map(s => {
+        const key = s.toLowerCase();
+        return map[key] || (s.charAt(0).toUpperCase() + s.slice(1).toLowerCase());
+    });
+}
+
+// Map a UI category string to the server-side canonical token (e.g., 'Painting' -> 'PAINTING_CONTRACTOR')
+function getServiceToken(input) {
+    if (!input) return null;
+    const s = input.toString().toLowerCase().trim();
+    // normalize hyphens/underscores/spaces
+    const key = s.replace(/[-\s]+/g, '_');
+    if (key.includes('electri') || key === 'electrician' || key === 'electrical') return 'ELECTRICIAN';
+    if (key.includes('plumb') || key === 'plumber' || key === 'plumbing') return 'PLUMBER';
+    if (key.includes('clean')) return 'CLEANER';
+    if (key.includes('paint') || key.includes('painter') || key === 'painting_contractor' || key === 'painting-contractor') return 'PAINTING_CONTRACTOR';
+    if (key.includes('carpent') || key === 'carpenter') return 'CARPENTER';
+    if (key.includes('mechanic') || key === 'mechanics') return 'MECHANIC';
+    // Fallback: return the uppercase underscore version of the input
+    return key.toUpperCase();
+}
+
+function displaySkillName(skill) {
+    if (!skill) return '';
+    // Make human-friendly label (Title Case)
+    const s = skill.toString().replace(/_/g, ' ').toLowerCase();
+    return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+const params = new URLSearchParams(window.location.search);
+const category = params.get('cat');
+let filters = params.get('filters') ? params.get('filters').split(',') : [];
+console.log('filters from URL:', filters)
+
+// Load providers from backend (or fall back to local mock)
+async function loadProvidersFromServer(filtersArr = []) {
+    try {
+        // If filters provided, prefer the filter endpoint
+        if (Array.isArray(filtersArr) && filtersArr.length > 0) {
+            // Convert UI filter strings into server-side tokens (e.g., 'Painting' -> 'PAINTING_CONTRACTOR')
+            const categories = Array.from(new Set(filtersArr.map(f => getServiceToken(f)).filter(Boolean)));
+            const res = await fetch(`${API_BASE}/api/provider/filter`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ categories })
+            });
+            if (!res.ok) throw new Error(`Filter request failed (${res.status})`);
+            const body = await res.json();
+            // Expecting an array of providers in body.data or body.providers or body
+            const list = body.data || body.providers || body || [];
+            return Array.isArray(list) ? list : [];
+        }
+
+        // No filters: fetch all providers (GET)
+        const res = await fetch(`${API_BASE}/api/provider/`, { method: 'GET' });
+        if (!res.ok) throw new Error(`List request failed (${res.status})`);
+        const body = await res.json();
+        const list = body.data || body.providers || body || [];
+        return Array.isArray(list) ? list : [];
+    } catch (err) {
+        console.warn('loadProvidersFromServer failed, falling back to local data:', err.message || err);
+        return null; // caller will use mock providerDatabase
+    }
+}
+
+function getIconForSkill(skill) {
+    const map = {
+        'Plumber': '🔧',
+        'Electrician': '⚡',
+        'Cleaner': '🧹',
+        'Carpenter': '🔲',
+        'Painting': '🎨',
+        'Mechanic': '⚙️'
+    };
+    return map[skill] || '📋';
+}
+
+// Extract rating/count information from various possible server response shapes.
+function extractRatingInfo(p) {
+    // Possible shapes handled:
+    // - p.averageRating, p.avgRating, p.average_rating
+    // - p._avg?.rating (Prisma)
+    // - p.ratings (array) or p.ratingsCount / p.ratingCount
+    // - p._count?.ratings
+    const info = {};
+
+    // Count/total reviews
+    info.reviews = null;
+    if (typeof p.ratingCount !== 'undefined' && p.ratingCount !== null) info.reviews = Number(p.ratingCount);
+    else if (typeof p.ratingsCount !== 'undefined' && p.ratingsCount !== null) info.reviews = Number(p.ratingsCount);
+    else if (typeof p.rating_count !== 'undefined' && p.rating_count !== null) info.reviews = Number(p.rating_count);
+    else if (typeof p.ratings_count !== 'undefined' && p.ratings_count !== null) info.reviews = Number(p.ratings_count);
+    else if (p._count && typeof p._count.ratings !== 'undefined') info.reviews = Number(p._count.ratings);
+    else if (Array.isArray(p.ratings)) info.reviews = p.ratings.length;
+    else if (typeof p.reviews !== 'undefined' && p.reviews !== null) info.reviews = Number(p.reviews);
+
+    // Average rating
+    let avg = null;
+    if (typeof p.averageRating !== 'undefined' && p.averageRating !== null) avg = Number(p.averageRating);
+    else if (typeof p.avgRating !== 'undefined' && p.avgRating !== null) avg = Number(p.avgRating);
+    else if (typeof p.average_rating !== 'undefined' && p.average_rating !== null) avg = Number(p.average_rating);
+    else if (p._avg && typeof p._avg.rating !== 'undefined' && p._avg.rating !== null) avg = Number(p._avg.rating);
+    else if (p.ratings && typeof p.ratings === 'object' && typeof p.ratings.average !== 'undefined') avg = Number(p.ratings.average);
+    else if (typeof p.avg !== 'undefined' && p.avg !== null) avg = Number(p.avg);
+
+    // If ratings array with numeric entries, compute average
+    if (avg === null && Array.isArray(p.ratings) && p.ratings.length > 0) {
+        const nums = p.ratings.map(r => typeof r.rating !== 'undefined' ? Number(r.rating) : Number(r)).filter(n => !isNaN(n));
+        if (nums.length > 0) {
+            avg = nums.reduce((a,b)=>a+b,0)/nums.length;
+        }
+    }
+
+    info.average = (avg === null || isNaN(avg)) ? null : avg;
+    const rounded = info.average !== null ? Math.max(0, Math.min(5, Math.round(info.average))) : (typeof p.stars !== 'undefined' ? Number(p.stars) : (typeof p.rating !== 'undefined' ? Number(p.rating) : 0));
+    info.stars = rounded;
+    if (info.reviews === null) info.reviews = 0;
+    return info;
+}
+
+async function initializeCategoryView() {
+    const container = document.getElementById('view-listing');
+    if (!container) return;
+
+    // Attempt to load providers from server first. If a single category is present, use it as a filter.
+    const effectiveFilters = (Array.isArray(filters) && filters.length > 0) ? filters : (category ? [category] : []);
+    const serverData = await loadProvidersFromServer(effectiveFilters);
+    if (Array.isArray(serverData)) {
+        // Normalize basic fields to match expected UI shape (server is authoritative even if empty)
+        providerDatabase = serverData.map(p => ({
+            // serviceId is the authoritative ID for ServiceProvider.id (prefer these fields)
+            serviceId: p.serviceProviderId || p.id || p._id || p.providerId || null,
+            // userId, if present, of the user record associated with the provider
+            userId: (p.user && p.user.id) || p.userId || null,
+            // display id (unique for UI lists) - prefer serviceId, fall back to other ids
+            id: p.serviceProviderId || p.id || p._id || p.providerId || Date.now(),
+            name: p.fullName || (p.user && p.user.fullName) || p.name || (p.user && p.user.name) || (p.user && p.user.username) || 'Provider',
+            // Normalize the skill/category to canonical names (Painting, Plumber, etc.)
+            skill: (normalizeCategories([p.serviceType || p.skill || p.service || ''])[0]) || '',
+            loc: p.location || p.loc || p.address || '',
+            phone: p.phone || p.contact || '',
+            email: p.email || p.user?.email || '',
+            img: p.profileImage || p.img || p.image || (p.user && p.user.profileImage) || 'pic/default-avatar.jpg',
+            bio: p.bio || p.description || '',
+            reviews: p.ratingCount || p.ratingsCount || p.rating_count || p.ratings_count || p.reviews || (Array.isArray(p.ratings) ? p.ratings.length : 0),
+            averageRating: (typeof p.averageRating !== 'undefined' && p.averageRating !== null) ? Number(p.averageRating) : (typeof p.avgRating !== 'undefined' && p.avgRating !== null) ? Number(p.avgRating) : (typeof p.average_rating !== 'undefined' && p.average_rating !== null) ? Number(p.average_rating) : null,
+            stars: (typeof p.averageRating !== 'undefined' && p.averageRating !== null) ? Math.round(Number(p.averageRating)) : (typeof p.avgRating !== 'undefined' && p.avgRating !== null) ? Math.round(Number(p.avgRating)) : (typeof p.average_rating !== 'undefined' && p.average_rating !== null) ? Math.round(Number(p.average_rating)) : (p.stars || p.rating || 0)
+        }));
+        // Cache the normalized list so other pages (provider detail) can use it as a reliable fallback
+        try { sessionStorage.setItem('providersCache', JSON.stringify(providerDatabase)); } catch (e) { console.warn('Failed to cache providers', e); }
+
+        // If server returned a mix of skills, set filters to unique (normalized) skills so UI groups them
+        filters = Array.from(new Set(providerDatabase.map(p => p.skill).filter(Boolean))).map(f => normalizeCategories([f])[0]);
+    } else {
+        // serverData null means fetch failed; we keep local mock providerDatabase
+    }
+
+    // Clear existing content except the back button
+    const backButton = container.querySelector('.nav-back');
+    container.innerHTML = '';
+    if (backButton) {
+        container.appendChild(backButton);
+    }
+
+    // If we have filters, show each category section
+    if (filters.length > 0) {
+        // Show each filtered category in its own section
+        filters.forEach((skill) => {
+            // Get all workers for this skill
+            const workers = providerDatabase.filter(p => p.skill.toLowerCase() === skill.toLowerCase());
+            const icon = getIconForSkill(skill);
+            // safe key for IDs (lowercase, hyphenated)
+            const safeSkillKey = (skill || '').toString().toLowerCase().replace(/\s+/g, '-');
+            
+            const categorySection = document.createElement('div');
+            categorySection.className = 'category-section';
+            categorySection.id = `category-${safeSkillKey}`;
+            categorySection.style.marginBottom = '40px';
+            
+            categorySection.innerHTML = `
+                <div class="category-header-row">
+                    <div class="icon-sq-inline">${icon}</div>
+                    <div>
+                        <h1 class="title-large">${displaySkillName(skill)} Providers</h1>
+                        <p style="margin:2px 0 0 0; color:var(--text-gray); font-size:0.9rem">
+                            ${workers.length} ${displaySkillName(skill).toLowerCase()} workers available
+                        </p>
+                    </div>
+                </div>
+                <div class="search-box">
+                    <div class="search-icon-svg">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </div>
+                    <input type="text" placeholder="Search ${displaySkillName(skill)} workers by location..." 
+                           id="searchField-${safeSkillKey}" 
+                           data-skill="${skill}"
+                           oninput="filterProviders('${skill}')">
+                </div>
+                <div class="selection-grid" id="provider-list-${safeSkillKey}"></div>
+            `;
+            
+            container.appendChild(categorySection);
+            // Render ALL workers for this skill initially
+            renderProvidersBySkill(skill, workers);
+        });
+    } else if (category) {
+        // Fallback: single category mode
+        const workers = providerDatabase.filter(p => (p.skill || '').toLowerCase() === (category || '').toLowerCase());
+        const icon = getIconForSkill(category);
+
+        const categorySection = document.createElement('div');
+        categorySection.className = 'category-section';
+        const safeCategoryKey = (category || '').toString().toLowerCase().replace(/\s+/g, '-');
+
+        categorySection.innerHTML = `
+            <div class="category-header-row">
+                <div class="icon-sq-inline" id="cat-icon-small">${icon}</div>
+                <div>
+                    <h1 class="title-large" id="cat-title">${displaySkillName(category)} Providers</h1>
+                    <p style="margin:2px 0 0 0; color:var(--text-gray); font-size:0.9rem" id="cat-count">${workers.length} ${displaySkillName(category).toLowerCase()} workers available</p>
+                </div>
+            </div>
+            <div class="search-box">
+                <div class="search-icon-svg">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </div>
+                <input type="text" placeholder="Search ${displaySkillName(category)} workers by location..." id="searchField" oninput="filterAllProviders()">
+            </div>
+            <div class="selection-grid" id="provider-list-${safeCategoryKey}"></div>
+            <div class="selection-grid" id="provider-list"></div>
+        `;
+
+        container.appendChild(categorySection);
+        AppState.selectedCategory.name = category;
+        AppState.selectedCategory.icon = icon;
+        renderProvidersBySkill(category, workers);
+    } else {
+        // Show all providers
+        const categorySection = document.createElement('div');
+        categorySection.className = 'category-section';
+
+        categorySection.innerHTML = `
+            <div class="category-header-row">
+                <div class="icon-sq-inline" id="cat-icon-small">📋</div>
+                <div>
+                    <h1 class="title-large" id="cat-title">All Providers</h1>
+                    <p style="margin:2px 0 0 0; color:var(--text-gray); font-size:0.9rem" id="cat-count">${providerDatabase.length} workers available</p>
+                </div>
+            </div>
+            <div class="search-box">
+                <div class="search-icon-svg">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </div>
+                <input type="text" placeholder="Search workers by location..." id="searchField" oninput="filterAllProviders()">
+            </div>
+            <div class="selection-grid" id="provider-list"></div>
+        `;
+
+        container.appendChild(categorySection);
+        AppState.selectedCategory.name = "All";
+        AppState.selectedCategory.icon = "📋";
+        renderAllProviders();
+    }
+}
+
+/* --- PROVIDER RENDERING FUNCTIONS --- */
+function renderProvidersBySkill(skill, workers) {
+    const safeSkillKey = (skill || '').toString().toLowerCase().replace(/\s+/g, '-');
+    // Try the specific section id first (handles single category and multi-section views), fallback to generic 'provider-list'
+    const specificId = `provider-list-${safeSkillKey}`;
+    let container = document.getElementById(specificId);
+    if (!container) container = document.getElementById('provider-list');
+    if (!container) return;
+    
+    container.innerHTML = '';
+    
+    if (workers.length === 0) {
+        container.innerHTML = `
+            <p style="grid-column:1/-1; text-align:center; color:#64748b; padding:20px;">
+                No ${displaySkillName(skill)} workers found.
+            </p>
+        `;
+        return;
+    }
+    
+    workers.forEach(p => {
+        const providerCard = createProviderCard(p);
+        container.appendChild(providerCard);
+    });
+}
+
+function renderAllProviders() {
+    const container = document.getElementById('provider-list');
+    if (!container) return;
+    
+    container.innerHTML = '';
+    
+    if (providerDatabase.length === 0) {
+        container.innerHTML = `
+            <p style="grid-column:1/-1; text-align:center; color:#64748b; padding:20px;">
+                No workers found.
+            </p>
+        `;
+        return;
+    }
+    
+    providerDatabase.forEach(p => {
+        const providerCard = createProviderCard(p);
+        container.appendChild(providerCard);
+    });
+}
+
+function resolveImgPath(img) {
+    let src = img || 'pic/default-avatar.jpg';
+    if (src.startsWith('http') || src.startsWith('data:') || src.startsWith('/')) return src;
+    if (!src.includes('/')) src = 'pic/' + src;
+    if (!src.startsWith('../')) src = '../' + src;
+    return src;
+}
+
+function createProviderCard(p) {
+    const avg = (typeof p.averageRating !== 'undefined' && p.averageRating !== null) ? Number(p.averageRating) : Number(p.stars || 0);
+    const rounded = Math.max(0, Math.min(5, Math.round(avg)));
+    const goldStars = "★".repeat(rounded);
+    const grayStars = "★".repeat(5 - rounded);
+    const imgSrc = resolveImgPath(p.img);
+    
+    const providerCard = document.createElement('div');
+    providerCard.className = 'option-card';
+    // Expose both provider id and authoritative service id (serviceId preferred)
+    providerCard.dataset.providerId = p.serviceId || p.id;
+    if (p.serviceId) providerCard.dataset.serviceId = p.serviceId;
+    providerCard.setAttribute('tabindex', '0');
+    
+    providerCard.innerHTML = `
+        <img src="${imgSrc}" 
+             style="width:50px; height:50px; border-radius:10px; margin-right:15px; object-fit:cover;"
+             onerror="this.src='../pic/default-avatar.jpg'">
+        <div class="option-info">
+            <p class="text-bold" style="margin:0">${p.name}</p>
+            <p class="text-muted loc-data" style="margin:3px 0 0 0; display:flex; align-items:center; gap:6px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0F98B3" stroke-width="2">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                </svg>
+                ${p.loc}
+            </p>
+            <p class="text-muted" style="margin:3px 0 0 0; font-size:0.8rem; color:#0F98B3;">
+                ${p.skill}
+            </p>
+        </div>
+        <div style="margin-left:auto; text-align: right;">
+            <div style="font-size: 0.9rem;">
+                <span style="color:#f6ad55;">${goldStars}</span>
+                <span style="color:#e2e8f0;">${grayStars}</span>
+            </div>
+            <span style="font-size: 0.8rem; color: #64748b;">(${p.reviews} reviews)</span>
+        </div>
+    `;
+    
+    providerCard.onclick = () => {
+        // Navigate to provider profile page using authoritative service id if available
+        const serviceId = p.serviceId || p.id;
+        window.location.href = `../providerdetail.html?provider=${encodeURIComponent(serviceId)}`;
+    };
+    
+    return providerCard;
+}
+
+function populateDetails(p) {
+    document.getElementById('p-img').src = p.img;
+    document.getElementById('p-name').textContent = p.name;
+    document.getElementById('star-row-detail').textContent = "★".repeat(Math.round(p.stars)) + "☆".repeat(5 - Math.round(p.stars));
+    document.getElementById('p-reviews').textContent = `${p.reviews} reviews`;
+    document.getElementById('p-loc').textContent = p.loc;
+    document.getElementById('p-phone').textContent = p.phone;
+    document.getElementById('p-email').textContent = p.email;
+    document.getElementById('p-bio').textContent = p.bio;
+    
+    // Check if there are messages with this provider
+    const chatHistory = JSON.parse(localStorage.getItem('chatHistory')) || [];
+    const hasMessages = chatHistory.some(m => m.providerId == p.id);
+    
+    const btnText = document.getElementById('message-btn-text');
+    btnText.textContent = hasMessages ? 'View Messages' : 'Send Message';
+}
+
+/* --- FILTERING FUNCTIONS --- */
+function filterProviders(skill) {
+    const key = (skill || '').toString().toLowerCase().replace(/\s+/g, '-');
+    const searchField = document.getElementById(`searchField-${key}`);
+    const container = document.getElementById(`provider-list-${key}`);
+    
+    if (!searchField || !container) return;
+    
+    const searchTerm = searchField.value.toLowerCase();
+    
+    // Get all workers for this skill (case-insensitive)
+    let workers = providerDatabase.filter(p => (p.skill || '').toLowerCase() === (skill || '').toLowerCase());
+    
+    // Filter by location if search term exists
+    if (searchTerm) {
+        workers = workers.filter(p => p.loc.toLowerCase().includes(searchTerm));
+    }
+    
+    // Clear and re-render
+    container.innerHTML = '';
+    
+    if (workers.length === 0) {
+        container.innerHTML = `
+            <p style="grid-column:1/-1; text-align:center; color:#64748b; padding:20px;">
+                No ${displaySkillName(skill)} workers found in "${searchTerm}"
+            </p>
+        `;
+        return;
+    }
+    
+    workers.forEach(p => {
+        const providerCard = createProviderCard(p);
+        container.appendChild(providerCard);
+    });
+}
+
+function filterAllProviders() {
+    const searchField = document.getElementById('searchField');
+    // Try generic list first, then try category-specific list based on selected category
+    let container = document.getElementById('provider-list');
+    if (!container && AppState.selectedCategory && AppState.selectedCategory.name) {
+        const safe = AppState.selectedCategory.name.toString().toLowerCase().replace(/\s+/g, '-');
+        container = document.getElementById(`provider-list-${safe}`);
+    }
+    
+    if (!searchField || !container) return;
+    
+    const searchTerm = searchField.value.toLowerCase();
+    let workers = providerDatabase;
+    
+    if (searchTerm) {
+        workers = workers.filter(p => p.loc.toLowerCase().includes(searchTerm));
+    }
+    
+    container.innerHTML = '';
+    
+    if (workers.length === 0) {
+        container.innerHTML = `
+            <p style="grid-column:1/-1; text-align:center; color:#64748b; padding:20px;">
+                No workers found in "${searchTerm}"
+            </p>
+        `;
+        return;
+    }
+    
+    workers.forEach(p => {
+        const providerCard = createProviderCard(p);
+        container.appendChild(providerCard);
+    });
+}
+
+/* --- PROVIDER DETAILS FUNCTIONS --- */
+function openProviderDetailsById(id) {
+    // Redirect to provider detail page
+    window.location.href = `../providerdetail.html?provider=${encodeURIComponent(id)}`;
+}
+
+function populateDetails(p){ 
+    if(!p) return;
+    const imgSrc = (p.img && (p.img.startsWith('http') || p.img.includes('/'))) ? p.img : 'pic/' + p.img;
+    const imgEl = document.getElementById('p-img');
+    if (imgEl) imgEl.src = imgSrc; 
+    const nameEl = document.getElementById('p-name'); if (nameEl) nameEl.innerText = p.name; 
+    
+    document.getElementById('p-loc').innerText = p.loc; 
+    document.getElementById('p-phone').innerText = p.phone; 
+    document.getElementById('p-email').innerText = p.email; 
+    document.getElementById('p-bio').innerText = p.bio; 
+    const starRow = document.getElementById('star-row-detail'); if (starRow) starRow.innerText = '★'.repeat(p.stars) + '☆'.repeat(5-p.stars); 
+    const revEl = document.getElementById('p-reviews'); if (revEl) revEl.innerText = p.reviews + ' reviews'; 
+}
+
+/* --- RATING LOGIC --- */
+function toggleModal(show) { 
+    if(show && !AppState.currentProvider) {
+        return notify("No provider selected to rate.", "error");
+    }
+    if(show) setRating(0); 
+    document.getElementById('rateModal').style.display = show ? 'flex' : 'none'; 
+}
+
+function setRating(s){ 
+    AppState.userRating = s; 
+    Array.from(document.getElementById('rating-stars').children).forEach((el,i)=> { 
+        el.innerText = i < s ? '★' : '☆'; 
+        el.style.color = i < s ? '#f6ad55' : '#cbd5e1'; 
+    }); 
+}
+
+async function submitRating(){
+    if(AppState.isProcessing) return;
+    if(!AppState.currentProvider) return notify("Provider session lost. Reloading...", "error");
+    if(AppState.userRating === 0) return notify("Please select a star rating.", "error");
+    
+    AppState.isProcessing = true;
+    const btn = document.getElementById('submitRatingBtn');
+    btn.innerText = "Submitting...";
+
+    try {
+        // Build provider id: prefer numeric serviceId when available
+        const rawId = AppState.currentProvider.serviceId || AppState.currentProvider.id;
+        let pid = Number(rawId);
+        if (!Number.isFinite(pid)) {
+            const m = String(rawId).match(/(\d+)/);
+            if (m) pid = Number(m[0]);
+        }
+        const payload = { providerId: Number.isFinite(pid) ? pid : rawId, rating: AppState.userRating };
+        console.log('submitRating (providers list) payload:', payload);
+
+        window.lastRatingDebug = { payload };
+        const response = await fetch(`${API_BASE}/ratings`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify(payload)
+        });
+        window.lastRatingDebug.responseStatus = response.status;
+
+        if (!response.ok) {
+            const errBody = await response.json().catch(() => ({}));
+            window.lastRatingDebug.body = errBody;
+            const msg = errBody.message || `Server responded ${response.status}`;
+            throw new Error(msg);
+        }
+
+        const body = await response.json().catch(() => ({}));
+        window.lastRatingDebug.body = body;
+        const created = body.data || body || null;
+
+        // Use server response if available
+        if (typeof body.ratingsCount !== 'undefined') {
+            AppState.currentProvider.reviews = Number(body.ratingsCount);
+        } else {
+            // Fallback to incrementing
+            AppState.currentProvider.reviews = Number(AppState.currentProvider.reviews || 0) + 1;
+        }
+
+        if (typeof body.averageRating !== 'undefined' && body.averageRating !== null) {
+            AppState.currentProvider.averageRating = Number(body.averageRating);
+            AppState.currentProvider.stars = Math.round(AppState.currentProvider.averageRating);
+        }
+
+        // Update cached providers list
+        try {
+            const cached = JSON.parse(sessionStorage.getItem('providersCache') || 'null');
+            if (Array.isArray(cached)) {
+                const found = cached.find(p => String(p.serviceId) === String(AppState.currentProvider.serviceId) || String(p.id) === String(AppState.currentProvider.id));
+                if (found) {
+                    found.reviews = AppState.currentProvider.reviews;
+                    if (AppState.currentProvider.averageRating != null) {
+                        found.averageRating = AppState.currentProvider.averageRating;
+                        found.stars = Math.round(AppState.currentProvider.averageRating);
+                    } else {
+                        found.stars = AppState.currentProvider.stars;
+                    }
+                    sessionStorage.setItem('providersCache', JSON.stringify(cached));
+                }
+            }
+        } catch (e) { console.warn('Failed to update providersCache after rating', e); }
+
+        // Re-render lists/section
+        if (AppState.selectedCategory && AppState.selectedCategory.name && document.getElementById(`provider-list-${(AppState.selectedCategory.name||'').toLowerCase().replace(/\s+/g,'-')}`)) {
+            filterProviders(AppState.selectedCategory.name);
+        } else {
+            renderAllProviders();
+        }
+        AppState.currentProvider.stars = roundedAvg;
+
+        // Show success feedback
+        notify('Thanks for the feedback!', 'success');
+
+        const idx = providerDatabase.findIndex(p => p.id === AppState.currentProvider.id);
+        if (idx !== -1) {
+            providerDatabase[idx].reviews = AppState.currentProvider.reviews;
+            if (typeof AppState.currentProvider.averageRating !== 'undefined' && AppState.currentProvider.averageRating !== null) {
+                providerDatabase[idx].averageRating = AppState.currentProvider.averageRating;
+                providerDatabase[idx].stars = Math.round(AppState.currentProvider.averageRating);
+            } else {
+                providerDatabase[idx].stars = roundedAvg;
+            }
+        }
+
+        populateDetails(AppState.currentProvider);
+        showConfirmation("Successfully submitted. Thank you for rating.");
+        initializeCategoryView(); // Refresh the list
+        toggleModal(false);
+    } catch (e) {
+        notify(e.message || "Submission failed.", "error");
+    } finally {
+        AppState.isProcessing = false;
+        btn.innerText = "Submit Review";
+    }
+}
+
+/* --- CHAT LOGIC --- */
+function openChat() {
+    if(!AppState.currentProvider) return notify("Please select a provider first.", "error");
+    
+    // Store provider and user data in localStorage for chat.html
+    localStorage.setItem('selectedProvider', JSON.stringify(AppState.currentProvider));
+    localStorage.setItem('currentUser', JSON.stringify(AppState.currentUser));
+    
+    // Redirect to chat page
+    window.location.href = 'chat.html';
+}
+
+function handleMessageBtn() {
+    const btnText = document.getElementById('message-btn-text').textContent;
+    if (btnText === 'Send Message') {
+        openChat();
+    } else {
+        showProviderMessages();
+    }
+}
+
+function handleRecentChats() {
+    // Show the recent messages view
+    showView('recent-messages');
+    loadUserConversations();
+}
+
+async function loadUserConversations() {
+    const container = document.getElementById('recent-list');
+    if (!container) return;
+    container.innerHTML = '<p style="text-align:center; color:var(--text-gray); padding:20px;">Loading messages...</p>';
+
+    const token = localStorage.getItem('authToken');
+    if (!token) {
+        container.innerHTML = '<p style="text-align:center; color:var(--text-gray); padding:20px;">Please log in to see messages.</p>';
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API_BASE}/api/messages/conversations`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (!res.ok) throw new Error(`Server responded ${res.status}`);
+
+        const data = await res.json();
+        if (!data.success || !Array.isArray(data.data) || data.data.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color:var(--text-gray); padding:20px;">No recent messages.</p>';
+            return;
+        }
+
+        const conversations = data.data;
+        container.innerHTML = conversations.map(c => {
+            const provider = providerDatabase.find(p => String(p.id) === String(c.userId) || String(p.serviceId) === String(c.userId));
+            const imgSrc = resolveImgPath(provider ? provider.img : null) || 'pic/default-avatar.jpg';
+            const rawLast = c.lastMessage ? (c.lastMessage.content || c.lastMessage.text || '') : '';
+            const isImage = typeof rawLast === 'string' && rawLast.indexOf('data:image') === 0;
+            const displayLast = isImage ? `<span style="display:flex; align-items:center; gap:8px;"><img src="${rawLast}" style="width:44px; height:36px; object-fit:cover; border-radius:6px;"> <span style="color:var(--text-gray);">Sent an image</span></span>` : (rawLast || 'Start chatting');
+            const providerName = provider ? provider.name : (c.name || 'Provider');
+
+            const safeName = (providerName || 'Provider').replace(/'/g, "\\'");
+            const safeImg = (imgSrc || 'pic/default-avatar.jpg').replace(/'/g, "\\'");
+
+            return `
+                <div class="option-card" style="cursor:pointer; max-width:1100px; width:90%; margin:10px auto; display:flex; align-items:center; gap:12px;" onclick="openChatWithProvider('${c.userId}', '${safeName}', '${safeImg}')">
+                    <img src="${safeImg}" style="width:50px; height:50px; border-radius:10px; margin-right:8px; object-fit:cover;" onerror="this.src='../pic/default-avatar.jpg'">
+                    <div style="flex:1; min-width:0;">
+                        <p style="font-weight:600; margin:0;">${providerName}</p>
+                        <p style="font-size:0.9rem; color:var(--text-gray); margin:6px 0 0 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${displayLast}</p>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+    } catch (err) {
+        console.error('Failed to load user conversations:', err);
+        console.error('Falling back to localStorage.chatHistory for conversations');
+        try {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+            const chatHistory = JSON.parse(localStorage.getItem('chatHistory') || '[]');
+            if (!Array.isArray(chatHistory) || chatHistory.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:var(--text-gray); padding:20px;">No recent messages.</p>';
+                return;
+            }
+
+            // Build last message per providerId
+            const lastByProvider = {};
+            chatHistory.forEach(m => {
+                // try common provider id carriers
+                const candidateProviderId = m.providerId || m.receiverId || m.provider || null;
+                // if senderId matches a provider in our DB, treat that as provider id when providerId missing
+                const senderAsProvider = providerDatabase.find(p => String(p.id) === String(m.senderId) || String(p.serviceId) === String(m.senderId));
+                const providerId = candidateProviderId || (senderAsProvider && senderAsProvider.id) || null;
+                if (!providerId) return; // can't associate
+
+                // If we already have a last message for this provider, keep the newest
+                const existing = lastByProvider[providerId];
+                const ts = m.timestamp ? new Date(m.timestamp).getTime() : Date.now();
+                if (!existing || ts > existing.ts) {
+                    lastByProvider[providerId] = { msg: m, ts };
+                }
+            });
+
+            const entries = Object.keys(lastByProvider).map(pid => {
+                const p = providerDatabase.find(x => String(x.id) === String(pid) || String(x.serviceId) === String(pid));
+                const last = lastByProvider[pid].msg;
+                const imgSrc = resolveImgPath(p ? p.img : null);
+                const lastMsg = last.content || last.text || (last.type === 'image' ? 'Sent an image' : 'Message');
+                const providerName = p ? p.name : (last.name || 'Provider');
+                return { providerId: pid, imgSrc, lastMsg, providerName };
+            });
+
+            if (entries.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:var(--text-gray); padding:20px;">No recent messages.</p>';
+                return;
+            }
+
+            container.innerHTML = entries.map(c => {
+                const isImage = typeof c.lastMsg === 'string' && c.lastMsg.indexOf('data:image') === 0;
+                const displayLast = isImage ? `<span style="display:flex; align-items:center; gap:8px;"><img src="${c.lastMsg}" style="width:44px; height:36px; object-fit:cover; border-radius:6px;"> <span style="color:var(--text-gray);">Sent an image</span></span>` : (c.lastMsg || 'Message');
+                const safeName = (c.providerName || 'Provider').replace(/'/g, "\\'");
+                const safeImg = (c.imgSrc || 'pic/default-avatar.jpg').replace(/'/g, "\\'");
+                return `
+                    <div class="option-card" style="cursor:pointer; max-width:1100px; width:90%; margin:10px auto; display:flex; align-items:center; gap:12px;" onclick="openChatWithProvider('${c.providerId}', '${safeName}', '${safeImg}')">
+                        <img src="${safeImg}" style="width:50px; height:50px; border-radius:10px; margin-right:8px; object-fit:cover;" onerror="this.src='../pic/default-avatar.jpg'">
+                        <div style="flex:1; min-width:0;">
+                            <p style="font-weight:600; margin:0;">${c.providerName}</p>
+                            <p style="font-size:0.9rem; color:var(--text-gray); margin:6px 0 0 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${displayLast}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } catch (e2) {
+            console.error('Failed to build conversations from localStorage', e2);
+            container.innerHTML = '<p style="text-align:center; color:var(--text-gray); padding:20px;">Error loading messages.</p>';
+        }
+    }
+}
+
+function openChatWithProvider(providerId, providerName, providerImg) {
+    const provider = { id: providerId, name: providerName, img: providerImg };
+    localStorage.setItem('selectedProvider', JSON.stringify(provider));
+    window.location.href = 'chat.html';
+}
+
+// Global delegation: allow clicking any .option-card
+document.addEventListener('click', function (e) {
+    const card = e.target.closest && e.target.closest('.option-card');
+    if (!card) return;
+    const pid = card.dataset && card.dataset.providerId;
+    if (pid) openProviderDetailsById(pid);
+});
+
+// Keyboard activation for focused cards
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+        const el = document.activeElement;
+        if (el && el.classList && el.classList.contains('.option-card')) {
+            const pid = el.dataset && el.dataset.providerId;
+            if (pid) {
+                openProviderDetailsById(pid);
+                e.preventDefault();
+            }
+        }
+    }
+});
+
+function openImgPopup(src) { 
+    document.getElementById('popupTarget').src = src; 
+    document.getElementById('imgPopup').style.display = 'flex';
+}
+
+function toggleLogout(show) { 
+    document.getElementById('logoutModal').style.display = show ? 'flex' : 'none'; 
+}
+
+function logout() { 
+    // Call server logout endpoint to clear cookie-based sessions (role-aware)
+    (async () => {
+        try {
+            await fetch(`${API_BASE}/api/auth/logout`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ role: 'seeker' })
+            });
+        } catch (e) {
+            console.warn('Logout request failed:', e);
+        } finally {
+            // Local cleanup and redirect regardless of server response
+            try { localStorage.removeItem('seekerLoggedIn'); } catch (e) {}
+            toggleLogout(false);
+            window.location.href='../homepage.html';
+        }
+    })();
+}
+
+/* --- INITIALIZATION --- */
+window.onload = () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const open = urlParams.get('open');
+    const providerId = urlParams.get('provider');
+    
+    if (open === 'recent') { 
+        loadUserConversations();
+        showView('recent-messages'); 
+        return; 
+    }
+    
+    if (open === 'chat' && providerId) {
+        const provider = providerDatabase.find(p => p.id == providerId);
+        if (provider) {
+            AppState.currentProvider = provider;
+            openChat();
+            return;
+        }
+    }
+    
+    document.getElementById('header-username').innerText = AppState.currentUser.name;
+    
+    // Initialize view based on URL parameters
+    initializeCategoryView();
+    showView('listing');
+};
+
+</script>
+</body>
+</html>
+</script>
+</body>
+</html>
